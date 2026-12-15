@@ -1,0 +1,10 @@
+#!/bin/sh
+# Build into this folder and start Marginalia, without installing anything.
+set -e
+cd "$(dirname "$0")"
+PREFIX="$PWD/_install"
+[ -d _build ] || meson setup _build --prefix="$PREFIX" >/dev/null
+meson install -C _build --quiet
+export XDG_DATA_DIRS="$PREFIX/share:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
+export GSETTINGS_SCHEMA_DIR="$PREFIX/share/glib-2.0/schemas"
+[ "${1:-}" = "--build-only" ] || exec "$PREFIX/bin/marginalia" "$@"

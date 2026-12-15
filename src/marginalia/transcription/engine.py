@@ -31,6 +31,22 @@ LANGUAGES = {
 }
 
 
+# Whisper copies the style of what came before. Started cold, it sometimes
+# settles into text without capitals or punctuation and never recovers, which
+# also means no sentences. One well-written line at the start prevents that.
+# It must be in the right language, so there is none when detecting.
+_OPENERS = {
+    "en": "Hello, and welcome to the show. Today, we have a lot to talk about.",
+    "es": "Hola, y bienvenidos al programa. Hoy tenemos mucho de qué hablar.",
+    "fr": "Bonjour, et bienvenue dans l'émission. Aujourd'hui, nous avons beaucoup de choses à dire.",
+    "de": "Hallo, und willkommen zur Sendung. Heute haben wir viel zu besprechen.",
+    "it": "Ciao, e benvenuti al programma. Oggi abbiamo molto di cui parlare.",
+    "pt": "Olá, e bem-vindos ao programa. Hoje, temos muito para conversar.",
+    "nl": "Hallo, en welkom bij de show. Vandaag hebben we veel te bespreken.",
+    "tl": "Magandang araw, at maligayang pagdating sa programa. Ngayon, marami tayong pag-uusapan.",
+}
+
+
 class TranscriptionError(Exception):
     pass
 
@@ -113,7 +129,8 @@ def test_device(whisper: str, model: str) -> Device:
 
 
 def _last_lines(log: str, count: int = 4) -> str:
-    lines = [line.strip() for line in log.splitlines() if line.strip()]
+    lines = [line.strip() for line in log.splitlines()
+             if line.strip() and "whisper_print_timings" not in line]
     errors = [line for line in lines if re.search(r"error|fail|unable|not found", line, re.I)]
     return "\n".join((errors or lines)[-count:])
 
@@ -206,6 +223,8 @@ class Transcription:
         if name in _DTW_PRESETS:
             # DTW timing is silently ignored unless flash attention is off.
             command += ["-dtw", name.replace("-", "."), "-nfa"]
+        if self._language in _OPENERS:
+            command += ["--prompt", _OPENERS[self._language]]
         pieces = list(range(self._skip, len(starts)))
         for index in pieces:
             command += ["-f", str(self._piece(index, ".wav")), "-of", str(self._piece(index))]
@@ -246,7 +265,11 @@ class Transcription:
             raise
         if self._cancelled.is_set():
             raise Cancelled
-        if process.returncode:
+        # NVIDIA's Vulkan driver can crash while whisper-cli is exiting, after
+        # all the work is done and saved. Only the results matter.
+        complete = (any("total time" in line for line in log)
+                    and all(self._piece(i, ".json").exists() for i in pieces))
+        if process.returncode and not complete:
             raise TranscriptionError(_last_lines("\n".join(log))
                                      or f"whisper-cli stopped with code {process.returncode}.")
         deliver(len(pieces))

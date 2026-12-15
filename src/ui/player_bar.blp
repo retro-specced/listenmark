@@ -1,0 +1,107 @@
+using Gtk 4.0;
+using Adw 1;
+
+template $MarginaliaPlayerBar: Gtk.Box {
+  orientation: vertical;
+  styles ["player-bar"]
+
+  Gtk.Box {
+    spacing: 6;
+
+    Gtk.Label position_label {
+      label: "0:00";
+      styles ["caption", "numeric", "dimmed"]
+    }
+    Gtk.Scale scale {
+      hexpand: true;
+      draw-value: false;
+      adjustment: Gtk.Adjustment adjustment { step-increment: 5; page-increment: 30; };
+      accessibility { label: "Position"; }
+    }
+    Gtk.Label remaining_label {
+      label: "0:00";
+      styles ["caption", "numeric", "dimmed"]
+    }
+  }
+
+  Gtk.CenterBox {
+    shrink-center-last: true;
+
+    [start]
+    Gtk.Button episode_button {
+      tooltip-text: "Show Episode";
+      hexpand: true;
+      halign: start;
+      styles ["flat"]
+
+      Gtk.Box {
+        spacing: 12;
+        Gtk.Image artwork {
+          pixel-size: 44;
+          icon-name: "audio-x-generic-symbolic";
+          overflow: hidden;
+          styles ["artwork", "small"]
+        }
+        Gtk.Box {
+          orientation: vertical;
+          valign: center;
+          Gtk.Label title_label {
+            xalign: 0;
+            ellipsize: end;
+            styles ["heading"]
+          }
+          Gtk.Label podcast_label {
+            xalign: 0;
+            ellipsize: end;
+            styles ["caption", "dimmed"]
+          }
+        }
+      }
+    }
+
+    [center]
+    Gtk.Box {
+      spacing: 6;
+      margin-start: 12;
+      margin-end: 12;
+
+      Gtk.Button back_button {
+        icon-name: "media-seek-backward-symbolic";
+        valign: center;
+        action-name: "win.skip-back";
+        styles ["flat", "circular"]
+      }
+      Gtk.Button play_button {
+        valign: center;
+        action-name: "win.play-pause";
+        styles ["circular", "suggested-action", "play-button"]
+        Gtk.Stack play_stack {
+          Gtk.Image play_icon { icon-name: "media-playback-start-symbolic"; }
+          Adw.Spinner play_spinner {}
+        }
+      }
+      Gtk.Button forward_button {
+        icon-name: "media-seek-forward-symbolic";
+        valign: center;
+        action-name: "win.skip-forward";
+        styles ["flat", "circular"]
+      }
+    }
+
+    [end]
+    Gtk.Box {
+      spacing: 6;
+      Gtk.MenuButton speed_button {
+        label: "1×";
+        tooltip-text: "Playback Speed";
+        valign: center;
+        styles ["flat", "numeric"]
+      }
+      Gtk.ScaleButton volume_button {
+        tooltip-text: "Volume";
+        valign: center;
+        adjustment: Gtk.Adjustment volume { lower: 0; upper: 1; step-increment: 0.05; value: 1; };
+      }
+    }
+  }
+}

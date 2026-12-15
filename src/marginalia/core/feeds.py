@@ -1,6 +1,7 @@
 """Reading podcast feeds, OPML files, and Apple's podcast directory."""
 
 import calendar
+import html
 import io
 import json
 import urllib.parse
@@ -23,6 +24,11 @@ def parse_duration(text: str | None) -> float:
         return seconds if 0 <= seconds < 1e6 else 0.0
     except ValueError:
         return 0.0
+
+
+def _plain(text: str | None) -> str:
+    """Titles often arrive escaped twice."""
+    return " ".join(html.unescape(text or "").split())
 
 
 def _image(entry) -> str:
@@ -49,7 +55,7 @@ def parse_feed(data: bytes, url: str) -> dict:
         content = entry.get("content")
         episodes.append({
             "guid": guid,
-            "title": entry.get("title") or "Untitled episode",
+            "title": _plain(entry.get("title")) or "Untitled episode",
             "description": (content[0].get("value") if content else "") or entry.get("summary", ""),
             "audio_url": audio["href"],
             "artwork_url": _image(entry),
@@ -61,8 +67,8 @@ def parse_feed(data: bytes, url: str) -> dict:
     if not episodes:
         raise FeedError("This feed has no audio episodes.")
     return {
-        "title": feed.get("title") or url,
-        "author": feed.get("author", ""),
+        "title": _plain(feed.get("title")) or url,
+        "author": _plain(feed.get("author")),
         "description": feed.get("summary") or feed.get("subtitle", ""),
         "artwork_url": _image(feed),
         "site_url": feed.get("link", ""),

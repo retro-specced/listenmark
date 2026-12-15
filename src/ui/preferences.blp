@@ -1,0 +1,83 @@
+using Gtk 4.0;
+using Adw 1;
+
+template $MarginaliaPreferences: Adw.PreferencesDialog {
+  Adw.PreferencesPage {
+    title: "General";
+    icon-name: "preferences-system-symbolic";
+
+    Adw.PreferencesGroup {
+      title: "Playback";
+      Adw.SpinRow skip_back {
+        title: "Skip Back";
+        subtitle: "Seconds";
+        adjustment: Gtk.Adjustment { lower: 5; upper: 120; step-increment: 5; };
+      }
+      Adw.SpinRow skip_forward {
+        title: "Skip Forward";
+        subtitle: "Seconds";
+        adjustment: Gtk.Adjustment { lower: 5; upper: 120; step-increment: 5; };
+      }
+    }
+    Adw.PreferencesGroup {
+      title: "Transcript";
+      Adw.SpinRow text_scale {
+        title: "Text Size";
+        digits: 1;
+        adjustment: Gtk.Adjustment { lower: 0.8; upper: 2.0; step-increment: 0.1; };
+      }
+      Adw.SpinRow highlight_offset {
+        title: "Highlight Timing";
+        subtitle: "Milliseconds. Raise it if words light up too early, lower it if they light up too late.";
+        adjustment: Gtk.Adjustment { lower: -1000; upper: 1000; step-increment: 50; };
+      }
+    }
+  }
+
+  Adw.PreferencesPage {
+    title: "Transcription";
+    icon-name: "format-justify-left-symbolic";
+
+    Adw.PreferencesGroup {
+      title: "Whisper";
+      description: "Episodes are transcribed on this computer. Nothing is uploaded.";
+      Adw.ActionRow whisper_row {
+        title: "whisper-cli";
+        subtitle-selectable: true;
+        styles ["property"]
+        [suffix]
+        Gtk.Button whisper_reset {
+          icon-name: "edit-undo-symbolic";
+          tooltip-text: "Find Automatically";
+          valign: center;
+          styles ["flat"]
+        }
+        [suffix]
+        Gtk.Button whisper_choose {
+          icon-name: "document-open-symbolic";
+          tooltip-text: "Choose File";
+          valign: center;
+          styles ["flat"]
+        }
+      }
+      Adw.ComboRow model_row {
+        title: "Model";
+        subtitle: "Larger models are more accurate but slower.";
+      }
+      Adw.ComboRow language_row { title: "Language"; }
+    }
+    Adw.PreferencesGroup {
+      Adw.ActionRow device_row {
+        title: "Graphics Card";
+        subtitle: "Check whether Whisper can use it.";
+        [suffix]
+        Adw.Spinner device_spinner { visible: false; }
+        [suffix]
+        Gtk.Button device_button {
+          label: "Test";
+          valign: center;
+        }
+      }
+    }
+  }
+}

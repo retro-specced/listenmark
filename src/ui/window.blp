@@ -1,0 +1,81 @@
+using Gtk 4.0;
+using Adw 1;
+
+template $MarginaliaWindow: Adw.ApplicationWindow {
+  title: "Marginalia";
+  width-request: 360;
+  height-request: 400;
+
+  Adw.Breakpoint {
+    condition ("max-width: 700sp")
+    setters { split.collapsed: true; }
+  }
+
+  content: Adw.ToolbarView toolbar {
+    bottom-bar-style: raised_border;
+    reveal-bottom-bars: false;
+
+    content: Adw.ToastOverlay toasts {
+      Adw.NavigationSplitView split {
+        min-sidebar-width: 190;
+        max-sidebar-width: 240;
+
+        sidebar: Adw.NavigationPage {
+          title: "Marginalia";
+
+          child: Adw.ToolbarView {
+            [top]
+            Adw.HeaderBar {
+              [start]
+              Gtk.MenuButton {
+                icon-name: "list-add-symbolic";
+                tooltip-text: "Add Podcasts";
+                menu-model: add_menu;
+              }
+              [end]
+              Gtk.MenuButton {
+                icon-name: "open-menu-symbolic";
+                tooltip-text: "Main Menu";
+                menu-model: main_menu;
+                primary: true;
+              }
+            }
+
+            content: Gtk.ScrolledWindow {
+              hscrollbar-policy: never;
+
+              Gtk.ListBox sidebar_list {
+                styles ["navigation-sidebar"]
+              }
+            };
+          };
+        };
+
+        content: Adw.NavigationPage content_page {
+          title: "Podcasts";
+          child: Adw.NavigationView navigation {};
+        };
+      }
+    };
+  };
+}
+
+menu add_menu {
+  section {
+    item ("Find or Add Podcast…", "win.add-podcast")
+    item ("Import OPML File…", "win.import-opml")
+  }
+}
+
+menu main_menu {
+  section {
+    item ("Refresh All Podcasts", "win.refresh-all")
+    item ("Export Podcasts to OPML…", "win.export-opml")
+    item ("Export All Notes…", "win.export-notes")
+  }
+  section {
+    item ("Preferences", "win.preferences")
+    item ("Keyboard Shortcuts", "app.shortcuts")
+    item ("About Marginalia", "win.about")
+  }
+}

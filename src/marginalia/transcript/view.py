@@ -466,6 +466,11 @@ class TranscriptPane(Adw.Bin):
                                            propagation_phase=Gtk.PropagationPhase.CAPTURE)
         scroll.connect("scroll", lambda *_: self.pause_following() or False)
         self.scroller.add_controller(scroll)
+        # Resizing the window or opening the notes moves every line.
+        self._width = 0
+        self._resettle = 0
+        self.scroller.get_vadjustment().connect("notify::upper", lambda *_: self._on_layout())
+        self.scroller.get_vadjustment().connect("notify::page-size", lambda *_: self._on_layout())
         grab = Gtk.GestureClick(propagation_phase=Gtk.PropagationPhase.CAPTURE)
         grab.connect("pressed", lambda *_: self.pause_following())
         self.scroller.get_vscrollbar().add_controller(grab)
@@ -492,6 +497,20 @@ class TranscriptPane(Adw.Bin):
             if self._animation:
                 self._animation.pause()
             self._update_bars()
+
+    def _on_layout(self):
+        size = (self.view.get_width(), self.scroller.get_height())
+        if size == self._width:
+            return
+        self._width = size
+        if self.view._active and self.following and not self._resettle:
+            self._resettle = GLib.timeout_add(120, self._after_layout)
+
+    def _after_layout(self):
+        self._resettle = 0
+        if self.following:
+            self._scroll_to(self.view.current_word)
+        return GLib.SOURCE_REMOVE
 
     def _play_from(self, seconds: float):
         self.following = True

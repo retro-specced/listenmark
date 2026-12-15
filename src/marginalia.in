@@ -1,0 +1,18 @@
+#!@PYTHON@
+import signal
+import sys
+
+sys.path.insert(1, "@PKGDATADIR@")
+signal.signal(signal.SIGINT, signal.SIG_DFL)
+
+import gi
+
+for name, version in (("Gtk", "4.0"), ("Adw", "1"), ("Gst", "1.0"), ("Soup", "3.0")):
+    gi.require_version(name, version)
+from gi.repository import Gio
+
+Gio.Resource.load("@PKGDATADIR@/@APP_ID@.gresource")._register()
+
+from marginalia.application import Application
+
+sys.exit(Application().run(sys.argv))

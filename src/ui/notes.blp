@@ -1,0 +1,63 @@
+using Gtk 4.0;
+using Adw 1;
+
+template $MarginaliaNotesPage: Adw.NavigationPage {
+  title: "Notes";
+
+  child: Adw.ToolbarView {
+    [top]
+    Adw.HeaderBar {
+      [end]
+      Gtk.MenuButton {
+        icon-name: "view-sort-descending-symbolic";
+        tooltip-text: "Sort";
+        menu-model: sort_menu;
+      }
+    }
+
+    content: Gtk.Stack stack {
+      Adw.StatusPage empty_page {
+        icon-name: "document-edit-symbolic";
+        title: "No Notes Yet";
+        description: "Open an episode with a transcript, select something worth keeping, and choose Add Note.";
+      }
+      Gtk.ScrolledWindow list_page {
+        hscrollbar-policy: never;
+        Adw.Clamp {
+          maximum-size: 760;
+          Gtk.Box {
+            orientation: vertical;
+            spacing: 12;
+            margin-start: 12;
+            margin-end: 12;
+            margin-top: 6;
+            margin-bottom: 24;
+
+            Gtk.SearchEntry search_entry {
+              placeholder-text: "Search notes, quotes, tags and episodes";
+            }
+            Adw.WrapBox tags_box {
+              child-spacing: 6;
+              line-spacing: 6;
+            }
+            Gtk.ListBox list {
+              selection-mode: none;
+              styles ["boxed-list-separate"]
+            }
+            Adw.StatusPage no_match {
+              visible: false;
+              icon-name: "edit-find-symbolic";
+              title: "No Matching Notes";
+              styles ["compact"]
+            }
+          }
+        }
+      }
+    };
+  };
+}
+
+menu sort_menu {
+  item { label: "Newest First"; action: "notes.sort"; target: "newest"; }
+  item { label: "Oldest First"; action: "notes.sort"; target: "oldest"; }
+}

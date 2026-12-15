@@ -1,0 +1,56 @@
+using Gtk 4.0;
+using Adw 1;
+
+template $MarginaliaNoteEditor: Adw.Bin {
+  child: Gtk.ScrolledWindow {
+    hscrollbar-policy: never;
+
+    Gtk.Box {
+      orientation: vertical;
+      spacing: 12;
+      margin-start: 12;
+      margin-end: 12;
+      margin-top: 6;
+      margin-bottom: 18;
+
+      Gtk.Box quotes_box {
+        orientation: vertical;
+        spacing: 9;
+      }
+
+      Gtk.Box text_frame {
+        orientation: vertical;
+        vexpand: true;
+        overflow: hidden;
+        styles ["note-text-frame"]
+
+        Adw.WrapBox format_bar {
+          margin-start: 6;
+          margin-end: 6;
+          margin-top: 6;
+          child-spacing: 2;
+          line-spacing: 2;
+        }
+        Gtk.Separator { margin-top: 6; }
+      }
+
+      Adw.WrapBox tags_box {
+        child-spacing: 6;
+        line-spacing: 6;
+
+        Gtk.Entry tag_entry {
+          placeholder-text: "Add tag";
+          max-width-chars: 12;
+          width-chars: 10;
+          primary-icon-name: "list-add-symbolic";
+          accessibility { label: "Add tag"; }
+        }
+      }
+
+      Gtk.Label saved_label {
+        xalign: 0;
+        styles ["caption", "dimmed"]
+      }
+    }
+  };
+}

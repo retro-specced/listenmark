@@ -1,0 +1,260 @@
+using Gtk 4.0;
+using Adw 1;
+
+template $MarginaliaEpisodePage: Adw.NavigationPage {
+  title: "Episode";
+
+  child: Adw.BreakpointBin {
+    width-request: 340;
+    height-request: 200;
+
+    Adw.Breakpoint {
+      condition ("max-width: 780sp")
+      setters { split.collapsed: true; }
+    }
+    Adw.Breakpoint {
+      condition ("max-width: 500sp")
+      setters {
+        split.collapsed: true;
+        header.title-widget: null;
+        switcher_bar.reveal: true;
+      }
+    }
+
+    child: Adw.OverlaySplitView split {
+      sidebar-position: end;
+      show-sidebar: false;
+      min-sidebar-width: 320;
+      max-sidebar-width: 420;
+      sidebar-width-fraction: 0.38;
+
+      content: Adw.ToolbarView {
+        [top]
+        Adw.HeaderBar header {
+          show-title: true;
+          title-widget: Adw.ViewSwitcher {
+            stack: stack;
+            policy: wide;
+          };
+          [end]
+          Gtk.ToggleButton notes_button {
+            icon-name: "document-edit-symbolic";
+            tooltip-text: "Notes for This Episode";
+            active: bind split.show-sidebar bidirectional;
+          }
+          [end]
+          Gtk.MenuButton {
+            icon-name: "view-more-symbolic";
+            tooltip-text: "Episode Menu";
+            menu-model: episode_menu;
+          }
+          [end]
+          Gtk.Button find_button {
+            icon-name: "edit-find-symbolic";
+            tooltip-text: "Find in Transcript (Ctrl+F)";
+            action-name: "episode.find";
+          }
+        }
+        [top]
+        Gtk.Box {
+          spacing: 12;
+          margin-start: 18;
+          margin-end: 18;
+          margin-top: 6;
+          margin-bottom: 12;
+
+          Gtk.Image artwork {
+            pixel-size: 64;
+            icon-name: "audio-x-generic-symbolic";
+            overflow: hidden;
+            valign: center;
+            styles ["artwork"]
+          }
+          Gtk.Box {
+            orientation: vertical;
+            spacing: 2;
+            hexpand: true;
+            valign: center;
+            Gtk.Label title_label {
+              xalign: 0;
+              wrap: true;
+              wrap-mode: word_char;
+              lines: 2;
+              ellipsize: end;
+              styles ["title-4"]
+            }
+            Gtk.Label detail_label {
+              xalign: 0;
+              ellipsize: end;
+              styles ["caption", "dimmed"]
+            }
+          }
+          Gtk.Button play_button {
+            valign: center;
+            styles ["pill", "suggested-action"]
+          }
+        }
+
+        [bottom]
+        Adw.ViewSwitcherBar switcher_bar { stack: stack; }
+
+        content: Adw.ViewStack stack {
+          Adw.ViewStackPage {
+            name: "transcript";
+            title: "Transcript";
+            icon-name: "format-justify-left-symbolic";
+            child: Gtk.Box {
+              orientation: vertical;
+
+              Gtk.Box working_bar {
+                visible: false;
+                spacing: 12;
+                margin-start: 18;
+                margin-end: 18;
+                margin-bottom: 6;
+                Gtk.Label working_label {
+                  styles ["caption", "dimmed", "numeric"]
+                }
+                Gtk.ProgressBar working_progress {
+                  hexpand: true;
+                  valign: center;
+                }
+              }
+
+              Gtk.Stack transcript_stack {
+                vexpand: true;
+                transition-type: crossfade;
+
+                Adw.StatusPage empty_page {
+                  icon-name: "format-justify-left-symbolic";
+                  title: "No Transcript Yet";
+                  description: "Transcribe this episode on your computer to read along and take notes.";
+                  child: Gtk.Button transcribe_button {
+                    label: "Transcribe";
+                    halign: center;
+                    action-name: "episode.transcribe";
+                    styles ["pill", "suggested-action"]
+                  };
+                }
+
+                Adw.StatusPage busy_page {
+                  title: "Transcribing";
+                  child: Gtk.Box {
+                    orientation: vertical;
+                    spacing: 18;
+                    halign: center;
+                    Gtk.ProgressBar busy_progress { width-request: 260; }
+                    Gtk.Button {
+                      label: "Cancel";
+                      halign: center;
+                      action-name: "episode.cancel";
+                      styles ["pill"]
+                    }
+                  };
+                }
+
+                Adw.StatusPage failed_page {
+                  icon-name: "dialog-error-symbolic";
+                  title: "Transcription Failed";
+                  child: Gtk.Button {
+                    label: "Try Again";
+                    halign: center;
+                    action-name: "episode.transcribe";
+                    styles ["pill", "suggested-action"]
+                  };
+                }
+              }
+            };
+          }
+
+          Adw.ViewStackPage {
+            name: "about";
+            title: "About";
+            icon-name: "help-about-symbolic";
+            child: Gtk.ScrolledWindow {
+              hscrollbar-policy: never;
+              Adw.Clamp {
+                maximum-size: 720;
+                Gtk.Label about_label {
+                  margin-top: 12;
+                  margin-bottom: 36;
+                  margin-start: 18;
+                  margin-end: 18;
+                  xalign: 0;
+                  yalign: 0;
+                  wrap: true;
+                  wrap-mode: word_char;
+                  selectable: true;
+                  use-markup: true;
+                  styles ["body"]
+                }
+              }
+            };
+          }
+        };
+      };
+
+      sidebar: Adw.ToolbarView {
+        [top]
+        Adw.HeaderBar {
+          show-back-button: false;
+          title-widget: Adw.WindowTitle notes_title { title: "Notes"; };
+          [start]
+          Gtk.Button notes_back {
+            icon-name: "go-previous-symbolic";
+            tooltip-text: "All Notes for This Episode";
+            visible: false;
+          }
+          [end]
+          Gtk.Button delete_note {
+            icon-name: "user-trash-symbolic";
+            tooltip-text: "Delete Note";
+            visible: false;
+          }
+          [end]
+          Gtk.Button new_note {
+            icon-name: "list-add-symbolic";
+            tooltip-text: "New Note at This Moment (Ctrl+N)";
+            action-name: "episode.new-note";
+          }
+        }
+        content: Gtk.Stack notes_stack {
+          transition-type: crossfade;
+          Adw.StatusPage notes_empty {
+            icon-name: "document-edit-symbolic";
+            title: "No Notes";
+            description: "Select part of the transcript and choose Add Note.";
+            styles ["compact"]
+          }
+          Gtk.ScrolledWindow notes_list_page {
+            hscrollbar-policy: never;
+            Gtk.ListBox notes_list {
+              selection-mode: none;
+              valign: start;
+              margin-start: 12;
+              margin-end: 12;
+              margin-top: 6;
+              margin-bottom: 18;
+              styles ["boxed-list-separate"]
+            }
+          }
+        };
+      };
+    };
+  };
+}
+
+menu episode_menu {
+  section {
+    item { label: "Download"; action: "episode.download"; hidden-when: "action-disabled"; }
+    item { label: "Cancel Download"; action: "episode.cancel-download"; hidden-when: "action-disabled"; }
+    item { label: "Transcribe"; action: "episode.transcribe"; hidden-when: "action-disabled"; }
+    item { label: "Transcribe Again"; action: "episode.retranscribe"; hidden-when: "action-disabled"; }
+    item { label: "Mark as Played"; action: "episode.mark-played"; hidden-when: "action-disabled"; }
+    item { label: "Mark as Unplayed"; action: "episode.mark-unplayed"; hidden-when: "action-disabled"; }
+  }
+  section {
+    item { label: "Export Notes…"; action: "episode.export-notes"; hidden-when: "action-disabled"; }
+    item { label: "Delete Download"; action: "episode.delete-download"; hidden-when: "action-disabled"; }
+  }
+}

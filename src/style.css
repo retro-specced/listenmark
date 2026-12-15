@@ -1,0 +1,23 @@
+.artwork { border-radius: 9px; background: alpha(currentColor, 0.08); }
+.artwork.small { border-radius: 6px; }
+
+textview.transcript, textview.transcript text,
+textview.note-text, textview.note-text text { background: none; }
+textview.transcript { line-height: 1.45; }
+
+.floating-bar { padding: 6px; border-radius: 15px; background: var(--popover-bg-color);
+  color: var(--popover-fg-color); box-shadow: 0 2px 12px alpha(black, 0.25); }
+.resume { box-shadow: 0 2px 12px alpha(black, 0.25); }
+
+.player-bar { padding: 6px 12px 10px 12px; }
+.player-bar scale { padding-top: 4px; padding-bottom: 4px; }
+.play-button { min-width: 42px; min-height: 42px; }
+
+.podcast-tile { padding: 9px; border-radius: 15px; }
+.note-card { padding: 15px; }
+.quote { border-left: 3px solid var(--accent-bg-color); padding: 3px 0 3px 12px; }
+.note-text-frame { border-radius: 12px; background: var(--card-bg-color);
+  box-shadow: 0 0 0 1px var(--card-shade-color); }
+.tag { border-radius: 99px; padding: 2px 10px; background: alpha(currentColor, 0.1); font-size: 0.9em; }
+.tag button { min-width: 18px; min-height: 18px; padding: 0; margin-left: 4px; }
+.tag-filter { border-radius: 99px; padding: 2px 12px; min-height: 26px; }

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gresources>
+  <gresource prefix="/org/marginalia/Marginalia">
+    <file preprocess="xml-stripblanks">ui/episode.ui</file>
+    <file preprocess="xml-stripblanks">ui/note_editor.ui</file>
+    <file preprocess="xml-stripblanks">ui/notes.ui</file>
+    <file preprocess="xml-stripblanks">ui/player_bar.ui</file>
+    <file preprocess="xml-stripblanks">ui/preferences.ui</file>
+    <file preprocess="xml-stripblanks" alias="shortcuts-dialog.ui">ui/shortcuts.ui</file>
+    <file preprocess="xml-stripblanks">ui/window.ui</file>
+    <file>style.css</file>
+  </gresource>
+</gresources>
