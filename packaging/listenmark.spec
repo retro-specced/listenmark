@@ -2,7 +2,7 @@ Name:           listenmark
 Version:        0.1.0
 Release:        1%{?dist}
 Summary:        Read along with podcasts and take notes
-License:        MIT
+License:        GPL-3.0-or-later
 URL:            https://github.com/retro-specced/listenmark
 Source0:        %{url}/archive/v%{version}/%{name}-%{version}.tar.gz
 BuildArch:      noarch

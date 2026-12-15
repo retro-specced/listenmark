@@ -2,7 +2,7 @@
 <component type="desktop-application">
   <id>io.github.retro_specced.Listenmark</id>
   <metadata_license>CC0-1.0</metadata_license>
-  <project_license>MIT</project_license>
+  <project_license>GPL-3.0-or-later</project_license>
   <name>Listenmark</name>
   <summary>Read along with podcasts and take notes</summary>
   <developer id="io.github.retro_specced">

@@ -238,4 +238,6 @@ class Window(Adw.ApplicationWindow):
     def _about(self):
         Adw.AboutDialog(application_name="Listenmark", application_icon=APP_ID, version=VERSION,
                         comments="Read along with podcasts and take notes on what you hear.",
-                        license_type=Gtk.License.MIT_X11).present(self)
+                        license_type=Gtk.License.GPL_3_0,
+                        website="https://github.com/retro-specced/listenmark",
+                        issue_url="https://github.com/retro-specced/listenmark/issues").present(self)

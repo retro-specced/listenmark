@@ -53,3 +53,9 @@ Whisper's DTW alignment marks roughly where each word *ends*. A word therefore r
 from the end of the previous one to its own end, and after a pause its start moves to
 where the sound picks up again. See `transcription/parser.py`. **Preferences → Highlight
 Timing** shifts the highlight without transcribing again.
+
+## Licence
+
+Copyright © 2026 Gerald Castillo. Listenmark is free software: you can redistribute it
+and/or modify it under the terms of the [GNU General Public License](LICENSE), version 3
+or, at your option, any later version. It comes with no warranty.
