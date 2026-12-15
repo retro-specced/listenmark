@@ -1,5 +1,5 @@
 Name:           listenmark
-Version:        0.1.0
+Version:        0.1.1
 Release:        1%{?dist}
 Summary:        Read along with podcasts and take notes
 License:        GPL-3.0-or-later
@@ -67,5 +67,8 @@ can become a formatted, tagged note.
 %{_datadir}/icons/hicolor/*/apps/io.github.retro_specced.Listenmark*.svg
 
 %changelog
+* Wed Dec 16 2026 Gerald Castillo - 0.1.1-1
+- Fix searching for podcasts by name
+
 * Wed Dec 16 2026 Gerald Castillo - 0.1.0-1
 - First version

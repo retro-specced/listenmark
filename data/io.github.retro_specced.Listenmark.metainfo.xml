@@ -27,6 +27,11 @@
   <url type="vcs-browser">https://github.com/retro-specced/listenmark</url>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.1.1" date="2026-12-16">
+      <description>
+        <p>Fixes searching for podcasts by name.</p>
+      </description>
+    </release>
     <release version="0.1.0" date="2026-12-16"/>
   </releases>
 </component>

@@ -1,4 +1,4 @@
-project('listenmark', version: '0.1.0', meson_version: '>= 1.0')
+project('listenmark', version: '0.1.1', meson_version: '>= 1.0')
 
 app_id = 'io.github.retro_specced.Listenmark'
 gnome = import('gnome')

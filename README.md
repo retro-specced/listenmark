@@ -18,7 +18,7 @@ Without whisper.cpp you can still subscribe, play and download.
 
 Install the package from the [releases page](https://github.com/retro-specced/listenmark/releases):
 
-    sudo dnf install https://github.com/retro-specced/listenmark/releases/download/v0.1.0/listenmark-0.1.0-1.fc45.noarch.rpm
+    sudo dnf install https://github.com/retro-specced/listenmark/releases/download/v0.1.1/listenmark-0.1.1-1.fc45.noarch.rpm
 
 Listenmark is now in your app menu.
 
