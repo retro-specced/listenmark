@@ -7,6 +7,7 @@ Needs ./run --build-only first, and a working whisper-cli.
 import faulthandler
 import functools
 import http.server
+import json
 import os
 import shutil
 import sys
@@ -28,6 +29,7 @@ from gi.repository import Adw, Gio, GLib, Graphene, Gtk
 
 Gio.Resource.load(str(PREFIX / "share/listenmark/io.github.retro_specced.Listenmark.gresource"))._register()
 from listenmark.application import Application
+from listenmark.core import feeds
 from listenmark.ui.episode import EpisodePage
 
 AUDIO, SHOTS = Path(sys.argv[1]), Path(sys.argv[2])
@@ -62,6 +64,10 @@ def serve():
         <language>en-us</language><itunes:author>Test Network</itunes:author>
         <description>A show used for testing.</description><link>https://example.com</link>
         <itunes:image href="{base}/art.svg"/>{items}{extra}</channel></rss>""")
+    (folder / "found.xml").write_text((folder / "feed.xml").read_text().replace("Homelab Test Show", "Found Show"))
+    (folder / "search.json").write_text(json.dumps({"results": [
+        {"collectionName": "Found & Added", "artistName": "One & Two", "feedUrl": f"{base}/found.xml",
+         "artworkUrl600": f"{base}/art.svg"}]}))
     return f"{base}/feed.xml"
 
 
@@ -288,7 +294,36 @@ def story(app):
     window.get_visible_dialog().force_close()
     window.activate_action("win.add-podcast", None)
     yield from shot(app, "16-add")
-    window.get_visible_dialog().force_close()
+
+    # Find a podcast by name and add it. Typing on replaces the first search.
+    dialog = window.get_visible_dialog()
+    asked = []
+    search_url, feeds.search_url = feeds.search_url, lambda term: (
+        asked.append(term), url.replace("feed.xml", "search.json"))[1]
+    dialog.entry.set_text("foun")
+    yield from wait(lambda: asked, 5, "the first search")
+    dialog.entry.set_text("found")
+    yield from wait(lambda: len(asked) == 2 and dialog._stack.get_visible_child() is dialog._results, 10,
+                    "search results")
+    feeds.search_url = search_url
+    row = dialog._list.get_row_at_index(0)
+    assert row.get_title() == "Found & Added" and dialog._list.get_row_at_index(1) is None
+    buttons = []
+
+    def collect(widget):
+        if isinstance(widget, Gtk.Button):
+            buttons.append(widget)
+        child = widget.get_first_child()
+        while child:
+            collect(child)
+            child = child.get_next_sibling()
+    collect(row)
+    buttons[0].emit("clicked")
+    yield from wait(lambda: buttons[0].get_label() == "Added", 10, "adding the result")
+    added = library.db.podcast_by_url(url.replace("feed.xml", "found.xml"))
+    assert added and added.title == "Found Show"
+    app.unsubscribe(added.id)
+    dialog.force_close()
     app.activate_action("shortcuts", None)
     yield from shot(app, "17-shortcuts")
     window.get_visible_dialog().force_close()

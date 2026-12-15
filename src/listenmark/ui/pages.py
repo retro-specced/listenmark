@@ -204,7 +204,9 @@ class QueuePage(Page):
         self._reload()
 
     def _add(self, group, key, title, subtitle, *buttons):
-        row = Adw.ActionRow(title=title, subtitle=subtitle, use_markup=False, title_lines=1, activatable=True)
+        row = Adw.ActionRow(use_markup=False, title_lines=1, activatable=True)
+        row.set_title(title)
+        row.set_subtitle(subtitle)
         row.connect("activated", lambda _: self._app.window.show_episode(key[1]))
         bar = Gtk.ProgressBar(valign=Gtk.Align.CENTER, width_request=110, visible=False)
         row.add_suffix(bar)

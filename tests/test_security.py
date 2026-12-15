@@ -12,7 +12,7 @@ gi = pytest.importorskip("gi")
 gi.require_version("Soup", "3.0")
 gi.require_version("Gdk", "4.0")
 gi.require_version("GdkPixbuf", "2.0")
-from gi.repository import GLib
+from gi.repository import Gio, GLib
 
 from listenmark.core import feeds, text
 from listenmark.core.artwork import ArtworkCache
@@ -107,3 +107,15 @@ def test_endless_answer_is_cut_off():
     loop.run()
     server.shutdown()
     assert answers == [(b"", "The server sent far too much data.")]
+
+
+def test_cancelled_request_stays_silent():
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), http.server.BaseHTTPRequestHandler)
+    loop, answers, cancellable = GLib.MainLoop(), [], Gio.Cancellable()
+    # Nobody serves this port yet, so the request waits until it is cancelled.
+    Http().get(f"http://127.0.0.1:{server.server_port}", lambda *a: answers.append(a), cancellable=cancellable)
+    GLib.timeout_add(100, lambda: cancellable.cancel() or False)
+    GLib.timeout_add(400, loop.quit)
+    loop.run()
+    server.server_close()
+    assert answers == []

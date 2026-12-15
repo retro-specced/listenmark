@@ -99,8 +99,10 @@ class AddPodcastDialog(Adw.Dialog):
             return self._say("dialog-error-symbolic", "Search Unavailable", "The directory sent an unreadable answer.")
         clear(self._list)
         for result in results:
-            row = Adw.ActionRow(title=result["title"], subtitle=result["author"], use_markup=False,
-                                title_lines=2, subtitle_lines=1)
+            # The text goes in afterwards, or "&" in a name would be read as markup.
+            row = Adw.ActionRow(use_markup=False, title_lines=2, subtitle_lines=1)
+            row.set_title(result["title"])
+            row.set_subtitle(result["author"])
             row.add_prefix(artwork(self._app, result["artwork_url"], 48))
             known = self._app.library.db.podcast_by_url(result["feed_url"]) is not None
             button = Gtk.Button(label="Added" if known else "Add", sensitive=not known,
