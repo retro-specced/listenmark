@@ -24,7 +24,7 @@ def _explain(error: GLib.Error) -> str:
 
 class Http:
     def __init__(self):
-        self._session = Soup.Session(user_agent=f"Marginalia/{VERSION}", timeout=30,
+        self._session = Soup.Session(user_agent=f"Listenmark/{VERSION}", timeout=30,
                                      idle_timeout=30, max_conns_per_host=4)
 
     def get(self, url: str, done, headers: dict | None = None, cancellable=None):

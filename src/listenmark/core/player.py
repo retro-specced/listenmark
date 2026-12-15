@@ -37,7 +37,7 @@ class Player(GObject.Object):
         self._bin.set_property("flags", _FLAG_AUDIO | _FLAG_SOFT_VOLUME | _FLAG_BUFFERING)
         # Keeps voices at their natural pitch when the speed changes.
         self._bin.set_property("audio-filter", Gst.ElementFactory.make("scaletempo"))
-        if os.environ.get("MARGINALIA_SILENT"):
+        if os.environ.get("LISTENMARK_SILENT"):
             sink = Gst.ElementFactory.make("fakesink")
             sink.set_property("sync", True)
             self._bin.set_property("audio-sink", sink)

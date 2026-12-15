@@ -12,9 +12,9 @@ for name, version in (("Gtk", "4.0"), ("Adw", "1"), ("Gst", "1.0"), ("Soup", "3.
     gi.require_version(name, version)
 from gi.repository import Adw, Gdk, GLib, Gtk
 
-from marginalia.core.models import Note, Quote, Sentence, Word
-from marginalia.notes.richtext import RichText
-from marginalia.transcript.view import TranscriptPane
+from listenmark.core.models import Note, Quote, Sentence, Word
+from listenmark.notes.richtext import RichText
+from listenmark.transcript.view import TranscriptPane
 
 Adw.init()
 

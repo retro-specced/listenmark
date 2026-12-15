@@ -19,16 +19,16 @@ faulthandler.enable()
 ROOT = Path(__file__).parents[2]
 PREFIX = ROOT / "_install"
 os.environ["GSETTINGS_SCHEMA_DIR"] = str(PREFIX / "share/glib-2.0/schemas")
-sys.path.insert(0, str(PREFIX / "share/marginalia"))
+sys.path.insert(0, str(PREFIX / "share/listenmark"))
 import gi
 
 for name, version in (("Gtk", "4.0"), ("Adw", "1"), ("Gst", "1.0"), ("Soup", "3.0")):
     gi.require_version(name, version)
 from gi.repository import Adw, Gio, GLib, Graphene, Gtk
 
-Gio.Resource.load(str(PREFIX / "share/marginalia/org.marginalia.Marginalia.gresource"))._register()
-from marginalia.application import Application
-from marginalia.ui.episode import EpisodePage
+Gio.Resource.load(str(PREFIX / "share/listenmark/io.github.retro_specced.Listenmark.gresource"))._register()
+from listenmark.application import Application
+from listenmark.ui.episode import EpisodePage
 
 AUDIO, SHOTS = Path(sys.argv[1]), Path(sys.argv[2])
 SHOTS.mkdir(parents=True, exist_ok=True)
@@ -40,7 +40,7 @@ def serve():
     shutil.copy(AUDIO, folder / "long.mp3")
     shutil.copy(AUDIO, folder / "second.mp3")
     (folder / "broken.mp3").write_bytes(b"this is not audio" * 1000)
-    shutil.copy(ROOT / "data/icons/org.marginalia.Marginalia.svg", folder / "art.svg")
+    shutil.copy(ROOT / "data/icons/io.github.retro_specced.Listenmark.svg", folder / "art.svg")
     handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(folder))
     handler.func.log_message = lambda *_: None
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
@@ -166,7 +166,7 @@ def story(app):
     # Media keys arrive over D-Bus, from another program.
     def media(*arguments):
         process = Gio.Subprocess.new(
-            ["gdbus", "call", "--session", "--dest", "org.mpris.MediaPlayer2.org.marginalia.Marginalia",
+            ["gdbus", "call", "--session", "--dest", "org.mpris.MediaPlayer2.io.github.retro_specced.Listenmark",
              "--object-path", "/org/mpris/MediaPlayer2", "--method", *arguments],
             Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_MERGE)
         answer = []
@@ -301,7 +301,7 @@ def story(app):
     assert library.db.sentences(first.id) == [] and len(library.db.episode_notes(first.id)) == 2
     app.unsubscribe(podcast_id)
     yield 0.3
-    assert library.db.podcasts() == [] and not list((Path(os.environ["XDG_DATA_HOME"]) / "marginalia/episodes").iterdir())
+    assert library.db.podcasts() == [] and not list((Path(os.environ["XDG_DATA_HOME"]) / "listenmark/episodes").iterdir())
 
 
 ICONS = set()

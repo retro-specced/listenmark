@@ -1,6 +1,6 @@
-from marginalia.core.models import Quote, Sentence, Word
-from marginalia.transcript.karaoke import WordIndex
-from marginalia.transcript.selection import Selection, merge, subtract
+from listenmark.core.models import Quote, Sentence, Word
+from listenmark.transcript.karaoke import WordIndex
+from listenmark.transcript.selection import Selection, merge, subtract
 
 
 def index_of(*texts, shift=0.0, step=0.5):

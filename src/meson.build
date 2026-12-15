@@ -6,13 +6,13 @@ blueprints = custom_target('blueprints',
   output: '.',
   command: [find_program('blueprint-compiler'), 'batch-compile', '@OUTPUT@', '@CURRENT_SOURCE_DIR@', '@INPUT@'],
 )
-gnome.compile_resources(app_id, 'marginalia.gresource.xml',
+gnome.compile_resources(app_id, 'listenmark.gresource.xml',
   gresource_bundle: true, install: true, install_dir: pkgdatadir, dependencies: blueprints,
   source_dir: meson.current_build_dir())
 
-configure_file(input: 'marginalia.in', output: 'marginalia',
+configure_file(input: 'listenmark.in', output: 'listenmark',
   configuration: {'PYTHON': python.full_path(), 'PKGDATADIR': pkgdatadir, 'APP_ID': app_id},
   install: true, install_dir: get_option('bindir'), install_mode: 'rwxr-xr-x')
-install_subdir('marginalia', install_dir: pkgdatadir, exclude_directories: ['__pycache__',
+install_subdir('listenmark', install_dir: pkgdatadir, exclude_directories: ['__pycache__',
   'core/__pycache__', 'notes/__pycache__', 'transcript/__pycache__',
   'transcription/__pycache__', 'ui/__pycache__'])

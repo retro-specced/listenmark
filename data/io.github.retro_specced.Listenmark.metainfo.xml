@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.retro_specced.Listenmark</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <name>Listenmark</name>
+  <summary>Read along with podcasts and take notes</summary>
+  <developer id="io.github.retro_specced">
+    <name>Listenmark developers</name>
+  </developer>
+  <description>
+    <p>Listenmark plays podcasts and transcribes them on your own computer with whisper.cpp. The transcript follows the audio word by word, and any part of it can become a formatted, tagged note.</p>
+  </description>
+  <launchable type="desktop-id">io.github.retro_specced.Listenmark.desktop</launchable>
+  <url type="homepage">https://github.com/retro-specced/listenmark</url>
+  <url type="bugtracker">https://github.com/retro-specced/listenmark/issues</url>
+  <url type="vcs-browser">https://github.com/retro-specced/listenmark</url>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="0.1.0" date="2026-12-15"/>
+  </releases>
+</component>

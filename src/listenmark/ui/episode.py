@@ -14,7 +14,7 @@ from .widgets import clear, episode_details, save_file, set_artwork
 
 @Gtk.Template(resource_path=f"{RESOURCE}/ui/episode.ui")
 class EpisodePage(Adw.NavigationPage):
-    __gtype_name__ = "MarginaliaEpisodePage"
+    __gtype_name__ = "ListenmarkEpisodePage"
     split = Gtk.Template.Child()
     stack = Gtk.Template.Child()
     artwork = Gtk.Template.Child()

@@ -14,7 +14,7 @@ READING_LINE = 0.35  # how far down the window the current sentence sits
 
 
 class TranscriptView(Gtk.TextView):
-    __gtype_name__ = "MarginaliaTranscriptView"
+    __gtype_name__ = "ListenmarkTranscriptView"
     __gsignals__ = {
         "selection-changed": (GObject.SignalFlags.RUN_FIRST, None, ()),
         "play-from": (GObject.SignalFlags.RUN_FIRST, None, (float,)),
@@ -391,7 +391,7 @@ class TranscriptView(Gtk.TextView):
 class TranscriptPane(Adw.Bin):
     """The transcript plus the controls that float over it."""
 
-    __gtype_name__ = "MarginaliaTranscriptPane"
+    __gtype_name__ = "ListenmarkTranscriptPane"
     __gsignals__ = {
         "note-requested": (GObject.SignalFlags.RUN_FIRST, None, (object,)),
         "play-requested": (GObject.SignalFlags.RUN_FIRST, None, (float,)),

@@ -9,7 +9,7 @@ from ..transcription import engine
 
 @Gtk.Template(resource_path=f"{RESOURCE}/ui/preferences.ui")
 class Preferences(Adw.PreferencesDialog):
-    __gtype_name__ = "MarginaliaPreferences"
+    __gtype_name__ = "ListenmarkPreferences"
     skip_back = Gtk.Template.Child()
     skip_forward = Gtk.Template.Child()
     text_scale = Gtk.Template.Child()

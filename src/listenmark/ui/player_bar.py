@@ -12,7 +12,7 @@ def speed_label(speed: float) -> str:
 
 @Gtk.Template(resource_path=f"{RESOURCE}/ui/player_bar.ui")
 class PlayerBar(Gtk.Box):
-    __gtype_name__ = "MarginaliaPlayerBar"
+    __gtype_name__ = "ListenmarkPlayerBar"
     position_label = Gtk.Template.Child()
     remaining_label = Gtk.Template.Child()
     scale = Gtk.Template.Child()

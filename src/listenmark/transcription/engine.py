@@ -116,7 +116,7 @@ def parse_device(log: str) -> Device:
 
 def test_device(whisper: str, model: str) -> Device:
     """Transcribe a second of silence and see which device did the work."""
-    with tempfile.TemporaryDirectory(prefix="marginalia-") as folder:
+    with tempfile.TemporaryDirectory(prefix="listenmark-") as folder:
         clip = os.path.join(folder, "silence.wav")
         with wave.open(clip, "wb") as out:
             out.setparams((1, 2, 16000, 0, "NONE", ""))

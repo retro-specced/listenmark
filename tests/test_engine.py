@@ -6,7 +6,7 @@ import time
 
 import pytest
 
-from marginalia.transcription import engine
+from listenmark.transcription import engine
 
 FAKE = """#!/usr/bin/env python3
 import json, os, sys, time

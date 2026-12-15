@@ -121,4 +121,4 @@ def write_opml(podcasts) -> str:
         f"    <outline type=\"rss\" text={quoteattr(p.title)} xmlUrl={quoteattr(p.feed_url)}/>"
         for p in podcasts)
     return ('<?xml version="1.0" encoding="UTF-8"?>\n<opml version="2.0">\n'
-            f"  <head><title>Marginalia podcasts</title></head>\n  <body>\n{rows}\n  </body>\n</opml>\n")
+            f"  <head><title>Listenmark podcasts</title></head>\n  <body>\n{rows}\n  </body>\n</opml>\n")

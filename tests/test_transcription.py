@@ -4,9 +4,9 @@ from pathlib import Path
 
 import pytest
 
-from marginalia.transcription import engine
-from marginalia.transcription.loudness import RATE, Loudness
-from marginalia.transcription.parser import parse_piece
+from listenmark.transcription import engine
+from listenmark.transcription.loudness import RATE, Loudness
+from listenmark.transcription.parser import parse_piece
 
 FIXTURES = Path(__file__).parent / "fixtures"
 

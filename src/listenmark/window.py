@@ -21,7 +21,7 @@ NEW, PODCASTS, NOTES, QUEUE = range(4)
 
 @Gtk.Template(resource_path=f"{RESOURCE}/ui/window.ui")
 class Window(Adw.ApplicationWindow):
-    __gtype_name__ = "MarginaliaWindow"
+    __gtype_name__ = "ListenmarkWindow"
     toasts = Gtk.Template.Child()
     toolbar = Gtk.Template.Child()
     split = Gtk.Template.Child()
@@ -236,6 +236,6 @@ class Window(Adw.ApplicationWindow):
             self.toast("There are no notes to export")
 
     def _about(self):
-        Adw.AboutDialog(application_name="Marginalia", application_icon=APP_ID, version=VERSION,
+        Adw.AboutDialog(application_name="Listenmark", application_icon=APP_ID, version=VERSION,
                         comments="Read along with podcasts and take notes on what you hear.",
                         license_type=Gtk.License.MIT_X11).present(self)

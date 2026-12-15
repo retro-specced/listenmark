@@ -1,9 +1,10 @@
-Name:           marginalia
+Name:           listenmark
 Version:        0.1.0
 Release:        1%{?dist}
 Summary:        Read along with podcasts and take notes
 License:        MIT
-Source0:        %{name}-%{version}.tar.gz
+URL:            https://github.com/retro-specced/listenmark
+Source0:        %{url}/archive/v%{version}/%{name}-%{version}.tar.gz
 BuildArch:      noarch
 
 BuildRequires:  meson >= 1.0
@@ -33,7 +34,7 @@ Recommends:     gstreamer1-plugin-libav
 Suggests:       whisper-cpp
 
 %description
-Marginalia plays podcasts and transcribes them on your own computer with
+Listenmark plays podcasts and transcribes them on your own computer with
 whisper.cpp. The transcript follows the audio word by word, and any part of it
 can become a formatted, tagged note.
 
@@ -53,12 +54,12 @@ can become a formatted, tagged note.
 %files
 %license LICENSE
 %doc README.md
-%{_bindir}/marginalia
-%{_datadir}/marginalia/
-%{_datadir}/applications/org.marginalia.Marginalia.desktop
-%{_datadir}/metainfo/org.marginalia.Marginalia.metainfo.xml
-%{_datadir}/glib-2.0/schemas/org.marginalia.Marginalia.gschema.xml
-%{_datadir}/icons/hicolor/*/apps/org.marginalia.Marginalia*.svg
+%{_bindir}/listenmark
+%{_datadir}/listenmark/
+%{_datadir}/applications/io.github.retro_specced.Listenmark.desktop
+%{_datadir}/metainfo/io.github.retro_specced.Listenmark.metainfo.xml
+%{_datadir}/glib-2.0/schemas/io.github.retro_specced.Listenmark.gschema.xml
+%{_datadir}/icons/hicolor/*/apps/io.github.retro_specced.Listenmark*.svg
 
 %changelog
 * Tue Dec 15 2026 Gerald Castillo - 0.1.0-1

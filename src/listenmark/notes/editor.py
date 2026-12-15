@@ -19,7 +19,7 @@ _KINDS = (("h1", "H1", "Heading"), ("h2", "H2", "Subheading"), ("ul", "•", "Bu
 
 @Gtk.Template(resource_path=f"{RESOURCE}/ui/note_editor.ui")
 class NoteEditor(Adw.Bin):
-    __gtype_name__ = "MarginaliaNoteEditor"
+    __gtype_name__ = "ListenmarkNoteEditor"
     __gsignals__ = {
         "play-requested": (GObject.SignalFlags.RUN_FIRST, None, (float,)),
     }

@@ -124,7 +124,7 @@ class Database:
     def _migrate(self):
         version = self._db.execute("PRAGMA user_version").fetchone()[0]
         if version > len(MIGRATIONS):
-            raise RuntimeError("This library was made by a newer version of Marginalia.")
+            raise RuntimeError("This library was made by a newer version of Listenmark.")
         for number in range(version, len(MIGRATIONS)):
             self._db.executescript(
                 f"BEGIN; {MIGRATIONS[number]} PRAGMA user_version = {number + 1}; COMMIT;"

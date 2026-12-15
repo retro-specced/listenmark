@@ -39,7 +39,7 @@ def note_card(note: Note, on_play, *, show_episode: bool) -> Gtk.ListBoxRow:
 
 @Gtk.Template(resource_path=f"{RESOURCE}/ui/notes.ui")
 class NotesPage(Adw.NavigationPage):
-    __gtype_name__ = "MarginaliaNotesPage"
+    __gtype_name__ = "ListenmarkNotesPage"
     stack = Gtk.Template.Child()
     empty_page = Gtk.Template.Child()
     list_page = Gtk.Template.Child()

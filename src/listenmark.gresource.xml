@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <gresources>
-  <gresource prefix="/org/marginalia/Marginalia">
+  <gresource prefix="/io/github/retro_specced/Listenmark">
     <file preprocess="xml-stripblanks">ui/episode.ui</file>
     <file preprocess="xml-stripblanks">ui/note_editor.ui</file>
     <file preprocess="xml-stripblanks">ui/notes.ui</file>

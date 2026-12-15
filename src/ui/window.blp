@@ -1,8 +1,8 @@
 using Gtk 4.0;
 using Adw 1;
 
-template $MarginaliaWindow: Adw.ApplicationWindow {
-  title: "Marginalia";
+template $ListenmarkWindow: Adw.ApplicationWindow {
+  title: "Listenmark";
   width-request: 360;
   height-request: 400;
 
@@ -21,7 +21,7 @@ template $MarginaliaWindow: Adw.ApplicationWindow {
         max-sidebar-width: 240;
 
         sidebar: Adw.NavigationPage {
-          title: "Marginalia";
+          title: "Listenmark";
 
           child: Adw.ToolbarView {
             [top]
@@ -76,6 +76,6 @@ menu main_menu {
   section {
     item ("Preferences", "win.preferences")
     item ("Keyboard Shortcuts", "app.shortcuts")
-    item ("About Marginalia", "win.about")
+    item ("About Listenmark", "win.about")
   }
 }

@@ -19,7 +19,7 @@ HISTORY = 200
 
 
 class RichText(Gtk.TextView):
-    __gtype_name__ = "MarginaliaRichText"
+    __gtype_name__ = "ListenmarkRichText"
     __gsignals__ = {
         "edited": (GObject.SignalFlags.RUN_FIRST, None, ()),
         "style-changed": (GObject.SignalFlags.RUN_FIRST, None, ()),

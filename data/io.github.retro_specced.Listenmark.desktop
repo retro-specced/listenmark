@@ -1,10 +1,10 @@
 [Desktop Entry]
 Type=Application
-Name=Marginalia
+Name=Listenmark
 GenericName=Podcast Player
 Comment=Read along with podcasts and take notes on what you hear
-Exec=marginalia
-Icon=org.marginalia.Marginalia
+Exec=listenmark
+Icon=io.github.retro_specced.Listenmark
 Terminal=false
 StartupNotify=true
 Categories=AudioVideo;Audio;Player;

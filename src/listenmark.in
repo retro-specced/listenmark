@@ -13,6 +13,6 @@ from gi.repository import Gio
 
 Gio.Resource.load("@PKGDATADIR@/@APP_ID@.gresource")._register()
 
-from marginalia.application import Application
+from listenmark.application import Application
 
 sys.exit(Application().run(sys.argv))

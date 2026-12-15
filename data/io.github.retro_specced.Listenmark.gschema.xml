@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <schemalist>
-  <schema id="org.marginalia.Marginalia" path="/org/marginalia/Marginalia/">
+  <schema id="io.github.retro_specced.Listenmark" path="/io/github/retro_specced/Listenmark/">
     <key name="window-width" type="i"><default>1180</default></key>
     <key name="window-height" type="i"><default>800</default></key>
     <key name="window-maximized" type="b"><default>false</default></key>

@@ -15,7 +15,7 @@ from .window import Window
 class Application(Adw.Application):
     def __init__(self):
         super().__init__(application_id=APP_ID, resource_base_path=RESOURCE)
-        GLib.set_application_name("Marginalia")
+        GLib.set_application_name("Listenmark")
         self.window: Window | None = None
         self._closed = False
 

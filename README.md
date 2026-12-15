@@ -1,4 +1,4 @@
-# Marginalia
+# Listenmark
 
 A podcast app for GNOME/GTK that transcribes episodes on your own computer,
 highlights each word as it is spoken, and turns any part of the transcript into
@@ -18,9 +18,9 @@ python3-gobject python3-feedparser libsoup3 gstreamer1-plugins-good ffmpeg`.
 
 ## Transcription
 
-Marginalia runs `whisper-cli` from [whisper.cpp](https://github.com/ggml-org/whisper.cpp),
+Listenmark runs `whisper-cli` from [whisper.cpp](https://github.com/ggml-org/whisper.cpp),
 found on `PATH` or chosen in Preferences, with any `ggml-*.bin` model from the
-`models` folder beside it or from `~/.local/share/marginalia/models`. Build it with
+`models` folder beside it or from `~/.local/share/listenmark/models`. Build it with
 `-DGGML_VULKAN=ON` (needs `glslc` and `spirv-headers-devel`) or CUDA to use the
 graphics card. **Preferences → Transcription → Test** shows which device is used.
 
@@ -37,8 +37,8 @@ graphics card. **Preferences → Transcription → Test** shows which device is 
 
 ## Where things are kept
 
-Library, notes and downloads are in `~/.local/share/marginalia`; pictures are in
-`~/.cache/marginalia`. Nothing is sent anywhere except requests to the podcasts
+Library, notes and downloads are in `~/.local/share/listenmark`; pictures are in
+`~/.cache/listenmark`. Nothing is sent anywhere except requests to the podcasts
 themselves and, when you search by name, your search term to Apple's podcast directory.
 
 ## Tests

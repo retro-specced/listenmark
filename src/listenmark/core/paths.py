@@ -6,7 +6,7 @@ from pathlib import Path
 
 def _base(variable: str, fallback: str) -> Path:
     value = os.environ.get(variable)
-    return (Path(value) if value else Path.home() / fallback) / "marginalia"
+    return (Path(value) if value else Path.home() / fallback) / "listenmark"
 
 
 def data_dir() -> Path:

@@ -2,10 +2,10 @@ import sqlite3
 
 import pytest
 
-from marginalia.core import feeds, text
-from marginalia.core.db import Database
-from marginalia.core.models import Quote, Sentence, Word
-from marginalia.notes import document
+from listenmark.core import feeds, text
+from listenmark.core.db import Database
+from listenmark.core.models import Quote, Sentence, Word
+from listenmark.notes import document
 
 FEED = b"""<?xml version="1.0"?>
 <rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd"><channel>

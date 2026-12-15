@@ -1,6 +1,6 @@
-project('marginalia', version: '0.1.0', meson_version: '>= 1.0')
+project('listenmark', version: '0.1.0', meson_version: '>= 1.0')
 
-app_id = 'org.marginalia.Marginalia'
+app_id = 'io.github.retro_specced.Listenmark'
 gnome = import('gnome')
 i18n = import('i18n')
 python = import('python').find_installation('python3', modules: ['gi', 'feedparser'])

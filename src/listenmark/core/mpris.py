@@ -93,7 +93,7 @@ class Mpris:
 
     def _track(self) -> str:
         episode = self._player.episode
-        return f"/org/marginalia/episode/{episode.id}" if episode else "/org/mpris/MediaPlayer2/TrackList/NoTrack"
+        return f"/io/github/retro_specced/Listenmark/episode/{episode.id}" if episode else "/org/mpris/MediaPlayer2/TrackList/NoTrack"
 
     def _value(self, name):
         player, episode = self._player, self._player.episode
@@ -111,7 +111,7 @@ class Mpris:
         loaded = episode is not None
         return GLib.Variant(*{
             "CanQuit": ("b", True), "CanRaise": ("b", True), "HasTrackList": ("b", False),
-            "Identity": ("s", "Marginalia"), "DesktopEntry": ("s", APP_ID),
+            "Identity": ("s", "Listenmark"), "DesktopEntry": ("s", APP_ID),
             "SupportedUriSchemes": ("as", []), "SupportedMimeTypes": ("as", []),
             "PlaybackStatus": ("s", status), "Rate": ("d", player.speed),
             "Volume": ("d", self._settings.get_double("volume")),
