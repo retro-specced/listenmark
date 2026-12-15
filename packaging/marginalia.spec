@@ -1,0 +1,65 @@
+Name:           marginalia
+Version:        0.1.0
+Release:        1%{?dist}
+Summary:        Read along with podcasts and take notes
+License:        MIT
+Source0:        %{name}-%{version}.tar.gz
+BuildArch:      noarch
+
+BuildRequires:  meson >= 1.0
+BuildRequires:  blueprint-compiler
+BuildRequires:  pkgconfig(gtk4) >= 4.18
+BuildRequires:  pkgconfig(libadwaita-1) >= 1.7
+BuildRequires:  glib2-devel
+BuildRequires:  python3-devel
+BuildRequires:  python3-gobject
+BuildRequires:  python3-feedparser
+BuildRequires:  python3-pytest
+BuildRequires:  desktop-file-utils
+BuildRequires:  appstream
+BuildRequires:  /usr/bin/ffmpeg
+
+Requires:       gtk4 >= 4.18
+Requires:       libadwaita >= 1.7
+Requires:       libsoup3
+Requires:       python3-gobject
+Requires:       python3-feedparser
+Requires:       gstreamer1-plugins-base
+Requires:       gstreamer1-plugins-good
+Requires:       /usr/bin/ffmpeg
+Requires:       /usr/bin/ffprobe
+Recommends:     gstreamer1-plugin-libav
+# Any whisper-cli works, including one you built yourself.
+Suggests:       whisper-cpp
+
+%description
+Marginalia plays podcasts and transcribes them on your own computer with
+whisper.cpp. The transcript follows the audio word by word, and any part of it
+can become a formatted, tagged note.
+
+%prep
+%autosetup
+
+%build
+%meson
+%meson_build
+
+%install
+%meson_install
+
+%check
+%meson_test
+
+%files
+%license LICENSE
+%doc README.md
+%{_bindir}/marginalia
+%{_datadir}/marginalia/
+%{_datadir}/applications/org.marginalia.Marginalia.desktop
+%{_datadir}/metainfo/org.marginalia.Marginalia.metainfo.xml
+%{_datadir}/glib-2.0/schemas/org.marginalia.Marginalia.gschema.xml
+%{_datadir}/icons/hicolor/*/apps/org.marginalia.Marginalia*.svg
+
+%changelog
+* Tue Dec 15 2026 Gerald Castillo - 0.1.0-1
+- First version

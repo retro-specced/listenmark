@@ -163,6 +163,22 @@ def story(app):
         drift.append(now - shown.start if now < shown.end + 1.5 else 99)
     assert 0 <= min(drift) + 0.06 and max(drift) < 2.5, drift
     yield from shot(app, "07-karaoke")
+    # Media keys arrive over D-Bus, from another program.
+    def media(*arguments):
+        process = Gio.Subprocess.new(
+            ["gdbus", "call", "--session", "--dest", "org.mpris.MediaPlayer2.org.marginalia.Marginalia",
+             "--object-path", "/org/mpris/MediaPlayer2", "--method", *arguments],
+            Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_MERGE)
+        answer = []
+        process.communicate_utf8_async(None, None, lambda p, r: answer.append(p.communicate_utf8_finish(r)[1]))
+        yield from wait(lambda: answer, 10, "a D-Bus answer")
+        return answer[0]
+    yield from media("org.mpris.MediaPlayer2.Player.PlayPause")
+    assert not player.playing
+    properties = yield from media("org.freedesktop.DBus.Properties.GetAll", "org.mpris.MediaPlayer2.Player")
+    assert "'PlaybackStatus': <'Paused'>" in properties and "Tiny Titan" in properties, properties
+    yield from media("org.mpris.MediaPlayer2.Player.PlayPause")
+    assert player.playing
     for speed in (1.5, 2.0, 1.0):
         player.set_speed(speed)
         yield 0.6

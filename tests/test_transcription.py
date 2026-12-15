@@ -73,6 +73,15 @@ def test_times_never_run_backwards():
     assert all(x.end <= y.start + 1e-9 and y.end > y.start for x, y in zip(words, words[1:]))
 
 
+def test_words_stay_inside_their_piece():
+    tokens = [(" We'll", 180), (" be", 190), (" right", 205), (" back", 208)]
+    sentences = parse_piece(piece(tokens), curve((20, True)), 10.0, 12.0)
+    words = [w for s in sentences for w in s.words]
+    assert words[-1].end == 12.0
+    assert all(w.start < w.end for w in words)
+    assert all(a.end <= b.start + 1e-9 for a, b in zip(words, words[1:]))
+
+
 def test_missing_dtw_falls_back_to_default_times():
     result = parse_piece(piece([(" one", -1, 100, 400), (" two", -1, 400, 900)]),
                          curve((5, True)), 0)

@@ -233,6 +233,7 @@ class Transcription:
         process = self._start(command, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
                               text=True, errors="replace", bufsize=1)
         log, delivered, current = [], 0, -1
+        ends = starts[1:] + [loudness.duration]
 
         def deliver(upto: int):
             nonlocal delivered
@@ -242,7 +243,8 @@ class Transcription:
                 if not path.exists():
                     raise TranscriptionError(_last_lines("\n".join(log))
                                              or "whisper-cli produced no transcript.")
-                self._on_piece(index, parse_piece(path.read_bytes(), loudness, starts[index]))
+                self._on_piece(index, parse_piece(
+                    path.read_bytes(), loudness, starts[index], ends[index]))
                 delivered += 1
 
         try:

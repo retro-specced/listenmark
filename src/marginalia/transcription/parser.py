@@ -82,6 +82,19 @@ def time_words(raw: list[_Raw], loudness: Loudness, offset: float) -> list[Word]
     return words
 
 
+def fit_before(words: list[Word], limit: float):
+    """Squeeze words that overrun the end of their piece, keeping the order.
+
+    Otherwise they would overlap the first words of the next piece.
+    """
+    for word in reversed(words):
+        if word.end <= limit:
+            break
+        word.end = limit
+        word.start = min(word.start, limit - MIN_WORD / 2)
+        limit = word.start
+
+
 def group_sentences(words: list[Word]) -> list[Sentence]:
     sentences, current = [], []
     for i, word in enumerate(words):
@@ -127,7 +140,10 @@ def number_paragraphs(sentences: list[Sentence]) -> list[Sentence]:
     return sentences
 
 
-def parse_piece(raw_json: bytes, loudness: Loudness, offset: float) -> list[Sentence]:
+def parse_piece(raw_json: bytes, loudness: Loudness, offset: float,
+                limit: float = float("inf")) -> list[Sentence]:
+    """`offset` and `limit` are where the piece starts and ends in the episode."""
     data = json.loads(raw_json.decode("utf-8", errors="replace"))
     words = time_words(_raw_words(data), loudness, offset)
+    fit_before(words, limit)
     return number_paragraphs(collapse_loops(group_sentences(words)))

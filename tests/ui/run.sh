@@ -3,9 +3,11 @@
 # data folders and no sound, so testing never touches the real desktop.
 set -eu
 WORK="${MARGINALIA_TEST_DIR:-$(mktemp -d)}"
-mkdir -p "$WORK/run" "$WORK/data" "$WORK/config" "$WORK/cache"
-chmod 700 "$WORK/run"
-export HOME="${MARGINALIA_TEST_HOME:-$WORK}" XDG_RUNTIME_DIR="$WORK/run" XDG_DATA_HOME="$WORK/data" \
+mkdir -p "$WORK/data" "$WORK/config" "$WORK/cache"
+# Kept apart because socket paths may not be longer than 108 characters.
+SOCKETS="$(mktemp -d)"
+trap 'rm -rf "$SOCKETS"' EXIT
+export HOME="${MARGINALIA_TEST_HOME:-$WORK}" XDG_RUNTIME_DIR="$SOCKETS" XDG_DATA_HOME="$WORK/data" \
   XDG_CONFIG_HOME="$WORK/config" XDG_CACHE_HOME="$WORK/cache" \
   GSETTINGS_BACKEND=memory MARGINALIA_SILENT=1 GDK_BACKEND=wayland \
   GTK_A11Y=none QT_LOGGING_RULES="*=false" PYTHONDONTWRITEBYTECODE=1
