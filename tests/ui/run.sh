@@ -1,0 +1,28 @@
+#!/bin/sh
+# Run a command on a hidden display, with its own D-Bus session, its own
+# data folders and no sound, so testing never touches the real desktop.
+set -eu
+WORK="${MARGINALIA_TEST_DIR:-$(mktemp -d)}"
+mkdir -p "$WORK/run" "$WORK/data" "$WORK/config" "$WORK/cache"
+chmod 700 "$WORK/run"
+export HOME="${MARGINALIA_TEST_HOME:-$WORK}" XDG_RUNTIME_DIR="$WORK/run" XDG_DATA_HOME="$WORK/data" \
+  XDG_CONFIG_HOME="$WORK/config" XDG_CACHE_HOME="$WORK/cache" \
+  GSETTINGS_BACKEND=memory MARGINALIA_SILENT=1 GDK_BACKEND=wayland \
+  GTK_A11Y=none QT_LOGGING_RULES="*=false" PYTHONDONTWRITEBYTECODE=1
+unset WAYLAND_DISPLAY DISPLAY DBUS_SESSION_BUS_ADDRESS
+cat > "$WORK/inner.sh" <<'INNER'
+#!/bin/sh
+"$@" > "$OUT/log" 2>&1
+echo $? > "$OUT/status"
+INNER
+chmod +x "$WORK/inner.sh"
+export OUT="$WORK"
+rm -f "$WORK/status"
+QUOTED=""
+for ARG in "$WORK/inner.sh" "$@"; do QUOTED="$QUOTED '$(printf %s "$ARG" | sed "s/'/'\\\\''/g")'"; done
+timeout "${MARGINALIA_TEST_TIMEOUT:-120}" dbus-run-session -- kwin_wayland --virtual \
+  --width "${WIDTH:-1280}" --height "${HEIGHT:-900}" --socket marginalia-test \
+  --no-lockscreen --no-global-shortcuts --no-kactivities \
+  --exit-with-session "$QUOTED" > "$WORK/kwin.log" 2>&1 || true
+cat "$WORK/log" 2>/dev/null || { echo "The hidden display did not start:"; tail -20 "$WORK/kwin.log"; }
+exit "$(cat "$WORK/status" 2>/dev/null || echo 1)"
