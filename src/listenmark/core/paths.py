@@ -20,3 +20,9 @@ def cache_dir() -> Path:
 def ensure(path: Path) -> Path:
     path.mkdir(parents=True, exist_ok=True)
     return path
+
+
+def make_private():
+    """Keep other accounts out: feeds of paid shows carry personal addresses."""
+    for folder in (data_dir(), cache_dir()):
+        ensure(folder).chmod(0o700)

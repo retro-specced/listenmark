@@ -7,6 +7,7 @@ from gi.repository import Gio, GLib, Soup
 from .. import VERSION
 
 CHUNK = 256 * 1024
+MAX_DOWNLOAD = 8 << 30
 
 
 class HttpError(Exception):
@@ -27,8 +28,8 @@ class Http:
         self._session = Soup.Session(user_agent=f"Listenmark/{VERSION}", timeout=30,
                                      idle_timeout=30, max_conns_per_host=4)
 
-    def get(self, url: str, done, headers: dict | None = None, cancellable=None):
-        """done(status, body, response_headers, error)"""
+    def get(self, url: str, done, headers: dict | None = None, limit: int = 8 << 20):
+        """done(status, body, response_headers, error). Gives up beyond limit bytes."""
         message = Soup.Message.new("GET", url)
         if message is None:
             GLib.idle_add(lambda: done(0, b"", {}, HttpError("This address is not valid.")) and False)
@@ -36,20 +37,35 @@ class Http:
         for name, value in (headers or {}).items():
             message.get_request_headers().append(name, value)
 
-        def finished(session, result):
+        body = bytearray()
+
+        def opened(session, result):
             try:
-                body = session.send_and_read_finish(result).get_data() or b""
+                stream = session.send_finish(result)
             except GLib.Error as error:
-                if not error.matches(Gio.io_error_quark(), Gio.IOErrorEnum.CANCELLED):
-                    done(0, b"", {}, HttpError(_explain(error)))
-                return
+                return done(0, b"", {}, HttpError(_explain(error)))
+            stream.read_bytes_async(CHUNK, GLib.PRIORITY_DEFAULT, None, read)
+
+        def read(stream, result):
+            try:
+                data = stream.read_bytes_finish(result).get_data()
+            except GLib.Error as error:
+                return done(0, b"", {}, HttpError(_explain(error)))
+            if data:
+                # Counted after decompression, so a small reply cannot grow without end.
+                body.extend(data)
+                if len(body) > limit:
+                    stream.close_async(GLib.PRIORITY_DEFAULT, None, None)
+                    return done(0, b"", {}, HttpError("The server sent far too much data."))
+                return stream.read_bytes_async(CHUNK, GLib.PRIORITY_DEFAULT, None, read)
+            stream.close_async(GLib.PRIORITY_DEFAULT, None, None)
             status = message.get_status()
             response = message.get_response_headers()
             found = {n: response.get_one(n) or "" for n in ("ETag", "Last-Modified")}
             error = None if status in (200, 304) else HttpError(f"The server answered with error {int(status)}.")
-            done(int(status), body, found, error)
+            done(int(status), bytes(body), found, error)
 
-        self._session.send_and_read_async(message, GLib.PRIORITY_DEFAULT, cancellable, finished)
+        self._session.send_async(message, GLib.PRIORITY_DEFAULT, None, opened)
 
     def download(self, url: str, path: str, progress, done) -> Gio.Cancellable:
         """Stream to a file. progress(received, total); done(error or None).
@@ -102,6 +118,9 @@ class Http:
             except OSError as error:
                 return finish(HttpError(f"The file could not be saved: {error.strerror}."))
             state["received"] += len(data)
+            if state["received"] > MAX_DOWNLOAD:
+                cancellable.cancel()
+                return finish(HttpError("The file is far too large for an episode."))
             progress(state["received"], state["total"])
             stream.read_bytes_async(CHUNK, GLib.PRIORITY_DEFAULT_IDLE, cancellable, read)
 

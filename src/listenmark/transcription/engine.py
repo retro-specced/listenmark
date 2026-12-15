@@ -10,7 +10,7 @@ import wave
 from dataclasses import dataclass
 from pathlib import Path
 
-from ..core.models import Sentence
+from ..core.models import SAFE_INPUT, Sentence
 from .loudness import FFMPEG_FILTER, Loudness
 from .parser import parse_piece
 
@@ -185,7 +185,7 @@ class Transcription:
 
     def _prepare(self) -> Loudness:
         process = self._start([
-            "ffmpeg", "-nostdin", "-v", "error", "-y", "-i", self._audio, "-filter_complex",
+            "ffmpeg", "-nostdin", "-v", "error", "-y", *SAFE_INPUT, "-i", self._audio, "-filter_complex",
             f"[0:a:0]aresample=16000,aformat=channel_layouts=mono,asplit[a][b];[b]{FFMPEG_FILTER}[c]",
             "-map", "[a]", "-c:a", "pcm_s16le", "-f", "wav", str(self._dir / "full.wav"),
             "-map", "[c]", "-c:a", "pcm_s16le", "-f", "s16le", str(self._dir / "loudness.raw"),

@@ -22,6 +22,7 @@ class Application(Adw.Application):
     def do_startup(self):
         Adw.Application.do_startup(self)
         self.settings = Gio.Settings(schema_id=APP_ID)
+        paths.make_private()
         self.db = Database(paths.ensure(paths.data_dir()) / "library.db")
         self.http = Http()
         self.artwork = ArtworkCache(self.http)

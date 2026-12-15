@@ -8,7 +8,7 @@ from gi.repository import GObject
 
 from . import background, feeds, paths
 from .db import Database
-from .models import Episode
+from .models import Episode, SAFE_INPUT
 from .net import Http, HttpError
 
 MAX_DOWNLOADS = 2
@@ -17,7 +17,7 @@ _EXTENSIONS = {".mp3", ".m4a", ".aac", ".ogg", ".opus", ".flac", ".wav", ".mp4"}
 
 def _probe_duration(path: str) -> float:
     result = subprocess.run(
-        ["ffprobe", "-v", "error", "-select_streams", "a:0", "-show_entries",
+        ["ffprobe", "-v", "error", *SAFE_INPUT, "-select_streams", "a:0", "-show_entries",
          "format=duration", "-of", "default=nw=1:nk=1", path],
         capture_output=True, text=True, timeout=60)
     try:
@@ -101,7 +101,7 @@ class Library(GObject.Object):
             self.emit("podcasts-changed")
             done(podcast_id, "")
 
-        self.http.get(url, received, headers)
+        self.http.get(url, received, headers, feeds.MAX_FEED_BYTES)
 
     def unsubscribe(self, podcast_id: int):
         for episode_id in list(self.progress):

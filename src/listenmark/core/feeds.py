@@ -9,6 +9,14 @@ import xml.etree.ElementTree as ET
 from xml.sax.saxutils import quoteattr
 
 import feedparser
+import feedparser.api
+
+# Always use Python's own XML reader, whatever else is installed.
+feedparser.api.PREFERRED_XML_PARSERS = []
+
+# No real feed comes near these. They keep a hostile one from freezing the app.
+MAX_FEED_BYTES = 64 << 20
+_MAX_TITLE, _MAX_NOTES = 1000, 100_000
 
 
 class FeedError(Exception):
@@ -28,7 +36,7 @@ def parse_duration(text: str | None) -> float:
 
 def _plain(text: str | None) -> str:
     """Titles often arrive escaped twice."""
-    return " ".join(html.unescape(text or "").split())
+    return " ".join(html.unescape((text or "")[:_MAX_TITLE]).split())
 
 
 def _image(entry) -> str:
@@ -38,6 +46,10 @@ def _image(entry) -> str:
 
 def parse_feed(data: bytes, url: str) -> dict:
     """Slow for big feeds, so call it from a worker thread."""
+    # Feeds have no use for entities of their own. Without the zero bytes, this
+    # also finds them in UTF-16 and UTF-32.
+    if b"<!ENTITY" in data.replace(b"\0", b""):
+        raise FeedError("This feed was blocked because it contains unsafe content.")
     parsed = feedparser.parse(io.BytesIO(data), response_headers={"content-location": url})
     feed = parsed.feed
     episodes, seen = [], set()
@@ -56,7 +68,7 @@ def parse_feed(data: bytes, url: str) -> dict:
         episodes.append({
             "guid": guid,
             "title": _plain(entry.get("title")) or "Untitled episode",
-            "description": (content[0].get("value") if content else "") or entry.get("summary", ""),
+            "description": ((content[0].get("value") if content else "") or entry.get("summary", ""))[:_MAX_NOTES],
             "audio_url": audio["href"],
             "artwork_url": _image(entry),
             "published": calendar.timegm(when) if when else 0,
@@ -69,7 +81,7 @@ def parse_feed(data: bytes, url: str) -> dict:
     return {
         "title": _plain(feed.get("title")) or url,
         "author": _plain(feed.get("author")),
-        "description": feed.get("summary") or feed.get("subtitle", ""),
+        "description": (feed.get("summary") or feed.get("subtitle", ""))[:_MAX_NOTES],
         "artwork_url": _image(feed),
         "site_url": feed.get("link", ""),
         "language": feed.get("language", ""),

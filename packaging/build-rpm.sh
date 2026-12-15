@@ -9,6 +9,6 @@ trap 'rm -rf "$WORK"' EXIT
 mkdir -p dist
 git archive --prefix="listenmark-$VERSION/" -o "$WORK/listenmark-$VERSION.tar.gz" HEAD
 rpmbuild -ba "$SPEC" --define "_topdir $WORK" --define "_sourcedir $WORK" \
-  --define "_rpmdir $PWD/dist" --define "_srcrpmdir $PWD/dist" \
+  --define "_buildhost localhost" --define "_rpmdir $PWD/dist" --define "_srcrpmdir $PWD/dist" \
   --define "_build_name_fmt %%{NAME}-%%{VERSION}-%%{RELEASE}.%%{ARCH}.rpm"
 ls dist/*.rpm

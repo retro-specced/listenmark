@@ -16,6 +16,7 @@ BuildRequires:  python3-devel
 BuildRequires:  python3-gobject
 BuildRequires:  python3-feedparser
 BuildRequires:  python3-pytest
+BuildRequires:  libsoup3
 BuildRequires:  desktop-file-utils
 BuildRequires:  appstream
 BuildRequires:  /usr/bin/ffmpeg
@@ -66,5 +67,5 @@ can become a formatted, tagged note.
 %{_datadir}/icons/hicolor/*/apps/io.github.retro_specced.Listenmark*.svg
 
 %changelog
-* Tue Dec 15 2026 Gerald Castillo - 0.1.0-1
+* Wed Dec 16 2026 Gerald Castillo - 0.1.0-1
 - First version

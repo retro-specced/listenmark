@@ -70,7 +70,7 @@ class _Markup(HTMLParser):
 
 
 def show_notes_markup(source: str) -> str:
-    if not re.search(r"<\w+[^>]*>", source):
+    if not re.search(r"<[a-zA-Z][^<>]*>", source):
         linked = re.sub(r"(https?://[^\s<>\"]+)", r'<a href="\1">\1</a>', html.escape(source))
         return linked.strip()
     parser = _Markup()

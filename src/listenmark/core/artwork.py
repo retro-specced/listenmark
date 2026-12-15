@@ -7,6 +7,7 @@ from gi.repository import Gdk, GdkPixbuf, GLib
 from . import background, paths
 
 SIZE = 400
+MAX_PIXELS = 64_000_000
 
 
 class ArtworkCache:
@@ -44,20 +45,34 @@ class ArtworkCache:
         if path.exists():
             background.run(lambda: Gdk.Texture.new_from_filename(str(path)), ready)
         else:
-            self._http.get(url, received)
+            self._http.get(url, received, limit=20 << 20)
 
     @staticmethod
     def _scale(body: bytes, path) -> Gdk.Texture:
         loader = GdkPixbuf.PixbufLoader()
 
+        too_big = []
+
         def prepare(loader, width, height):
+            if width * height > MAX_PIXELS:
+                too_big.append(True)
             scale = SIZE / max(1, min(width, height))
             if scale < 1:
                 loader.set_size(max(1, round(width * scale)), max(1, round(height * scale)))
 
         loader.connect("size-prepared", prepare)
-        loader.write_bytes(GLib.Bytes.new(body))
-        loader.close()
+        # In steps, to stop before a huge picture is unpacked.
+        for start in range(0, len(body), 16384):
+            loader.write(body[start:start + 16384])
+            if too_big:
+                break
+        try:
+            loader.close()
+        except GLib.Error:
+            if not too_big:
+                raise
+        if too_big:
+            raise ValueError("picture too large")
         paths.ensure(path.parent)
         loader.get_pixbuf().savev(str(path), "png", [], [])
         return Gdk.Texture.new_from_filename(str(path))

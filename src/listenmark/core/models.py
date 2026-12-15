@@ -2,6 +2,11 @@
 
 from dataclasses import dataclass, field
 
+# For ffmpeg and ffprobe: plain audio containers only. Others, such as playlists,
+# can point to other files.
+SAFE_INPUT = ["-protocol_whitelist", "file", "-format_whitelist",
+              "mp3,aac,mov,ogg,flac,wav,w64,aiff,caf,matroska,mpegts,asf,amr,ac3,eac3"]
+
 
 @dataclass
 class Podcast:

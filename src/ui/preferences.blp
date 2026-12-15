@@ -43,6 +43,7 @@ template $ListenmarkPreferences: Adw.PreferencesDialog {
       description: "Episodes are transcribed on this computer. Nothing is uploaded.";
       Adw.ActionRow whisper_row {
         title: "whisper-cli";
+        use-markup: false;
         subtitle-selectable: true;
         styles ["property"]
         [suffix]
@@ -69,6 +70,7 @@ template $ListenmarkPreferences: Adw.PreferencesDialog {
     Adw.PreferencesGroup {
       Adw.ActionRow device_row {
         title: "Graphics Card";
+        use-markup: false;
         [suffix]
         Adw.Spinner device_spinner { visible: false; }
         [suffix]
