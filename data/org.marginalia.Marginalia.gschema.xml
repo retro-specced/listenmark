@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.marginalia.Marginalia" path="/org/marginalia/Marginalia/">
+    <key name="window-width" type="i"><default>1180</default></key>
+    <key name="window-height" type="i"><default>800</default></key>
+    <key name="window-maximized" type="b"><default>false</default></key>
+    <key name="playback-speed" type="d"><range min="0.5" max="3.0"/><default>1.0</default></key>
+    <key name="volume" type="d"><range min="0.0" max="1.0"/><default>1.0</default></key>
+    <key name="skip-back" type="i"><range min="5" max="120"/><default>15</default></key>
+    <key name="skip-forward" type="i"><range min="5" max="120"/><default>30</default></key>
+    <key name="whisper-path" type="s">
+      <default>''</default>
+      <summary>Path to whisper-cli. Empty means look it up on PATH.</summary>
+    </key>
+    <key name="whisper-model" type="s">
+      <default>''</default>
+      <summary>Path to a ggml model. Empty means pick the best one found.</summary>
+    </key>
+    <key name="whisper-language" type="s">
+      <default>'feed'</default>
+      <summary>Language code, "auto" to detect, or "feed" to use the podcast's language.</summary>
+    </key>
+    <key name="highlight-offset" type="i">
+      <range min="-1000" max="1000"/>
+      <default>0</default>
+      <summary>Milliseconds to shift the karaoke highlight. Positive is later.</summary>
+    </key>
+    <key name="transcript-scale" type="d"><range min="0.8" max="2.0"/><default>1.2</default></key>
+  </schema>
+</schemalist>

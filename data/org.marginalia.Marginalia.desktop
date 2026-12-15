@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Marginalia
+GenericName=Podcast Player
+Comment=Read along with podcasts and take notes on what you hear
+Exec=marginalia
+Icon=org.marginalia.Marginalia
+Terminal=false
+StartupNotify=true
+Categories=AudioVideo;Audio;Player;
+Keywords=podcast;transcript;notes;whisper;rss;
