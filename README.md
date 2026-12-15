@@ -4,25 +4,89 @@ A podcast app for GNOME/GTK that transcribes episodes on your own computer,
 highlights each word as it is spoken, and turns any part of the transcript into
 a formatted, tagged note.
 
-## Run it
+## Set it up on Fedora
 
+Listenmark is made for and tested on Fedora 45. There are two parts: the app itself, and
+[whisper.cpp](https://github.com/ggml-org/whisper.cpp), which does the transcribing.
+Without whisper.cpp you can still subscribe, play and download.
+
+### 1. Install Listenmark
+
+Build the package from this repository, then install it:
+
+    sudo dnf install git rpm-build dnf5-plugins
+    git clone https://github.com/retro-specced/listenmark
+    cd listenmark
+    sudo dnf builddep packaging/listenmark.spec
+    ./packaging/build-rpm.sh
+    sudo dnf install ./dist/listenmark-*.noarch.rpm
+
+Listenmark is now in your app menu.
+
+### 2. Build whisper.cpp
+
+Fedora's own `whisper-cpp` package has only the library, not the `whisper-cli` program
+Listenmark runs, so you need to build it yourself. These steps build it with Vulkan, which
+lets it use your graphics card. This takes a few minutes.
+
+    sudo dnf install git cmake gcc-c++ glslc spirv-headers-devel vulkan-loader-devel
+    git clone --depth 1 --branch v1.9.6 https://github.com/ggml-org/whisper.cpp ~/whisper.cpp
+    cd ~/whisper.cpp
+    cmake -B build -DGGML_VULKAN=ON -DCMAKE_BUILD_TYPE=Release
+    cmake --build build -j$(nproc) --target whisper-cli
+
+The graphics card also needs a working Vulkan driver. Fedora includes one for AMD and Intel.
+For NVIDIA, install the [driver from RPM Fusion](https://rpmfusion.org/Howto/NVIDIA). So far
+only an NVIDIA card (RTX 3060) has been tested. Without a usable card everything still
+works, just much more slowly.
+
+### 3. Download a model
+
+Still in `~/whisper.cpp`:
+
+    sh ./models/download-ggml-model.sh large-v3-turbo
+
+| Model | Download | Good for |
+|---|---|---|
+| `large-v3-turbo` | 1.6 GB | Best choice with a graphics card. Uses about 3 GB of its memory |
+| `small` | 490 MB | Less graphics memory, or a fast processor |
+| `base.en` | 150 MB | Slower computers. English only, more mistakes |
+
+As a guide, an RTX 3060 transcribes a 92-minute episode in about 3½ minutes with
+`large-v3-turbo`.
+
+### 4. Let Listenmark find it
+
+    mkdir -p ~/.local/bin
+    ln -sf ~/whisper.cpp/build/bin/whisper-cli ~/.local/bin/whisper-cli
+
+Keep the `~/whisper.cpp` folder: this is a link to the program inside it.
+
+### 5. Check that it works
+
+1. Open Listenmark and go to **Preferences → Transcription**.
+2. **whisper-cli** should show a path, and **Model** the one you downloaded.
+3. Press **Test**. You want to see *Working: Whisper uses* and the name of your graphics card.
+
+Then open an episode and press **Transcribe**.
+
+### If something is wrong
+
+| What you see | What to do |
+|---|---|
+| *whisper-cli was not found* | Repeat step 4, or use the folder button beside **whisper-cli** to choose `~/whisper.cpp/build/bin/whisper-cli`. |
+| *No Whisper model was found* | Repeat step 3, or put any `ggml-*.bin` model in `~/.local/share/listenmark/models`. Then reopen Preferences. |
+| *Whisper is using the processor* | Run `sudo dnf install vulkan-tools`, then `vulkaninfo --summary`. If your card isn't listed, the driver is the problem. If it is, delete `~/whisper.cpp/build` and repeat step 2. |
+| It uses the wrong whisper-cli | Listenmark uses the one chosen in Preferences, then the first on your `PATH`, then `~/.local/bin`. Choose the right one in Preferences. |
+
+## Run it without installing
+
+    sudo dnf builddep packaging/listenmark.spec
+    sudo dnf install gstreamer1-plugins-good gstreamer1-plugin-libav libsoup3
     ./run
 
-This builds into `_build` and `_install` inside this folder and starts the app.
-Nothing is installed on the system. To install it for your user instead:
-
-    meson setup _user --prefix="$HOME/.local" && meson install -C _user
-
-On Fedora it needs: `meson blueprint-compiler gtk4-devel libadwaita-devel
-python3-gobject python3-feedparser libsoup3 gstreamer1-plugins-good ffmpeg`.
-
-## Transcription
-
-Listenmark runs `whisper-cli` from [whisper.cpp](https://github.com/ggml-org/whisper.cpp),
-found on `PATH` or chosen in Preferences, with any `ggml-*.bin` model from the
-`models` folder beside it or from `~/.local/share/listenmark/models`. Build it with
-`-DGGML_VULKAN=ON` (needs `glslc` and `spirv-headers-devel`) or CUDA to use the
-graphics card. **Preferences → Transcription → Test** shows which device is used.
+This builds into `_build` and `_install` inside this folder and starts the app. It uses the
+same library as the installed app.
 
 ## Using the transcript
 

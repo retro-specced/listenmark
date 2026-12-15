@@ -61,7 +61,9 @@ class Preferences(Adw.PreferencesDialog):
         self.model_row.set_selected(self._models.index(chosen) if chosen else 0)
         self.model_row.set_sensitive(bool(self._models))
         self._loading = False
-        self.device_button.set_sensitive(not self._app.queue.problem())
+        problem = self._app.queue.problem()
+        self.device_button.set_sensitive(not problem)
+        self.device_row.set_subtitle(problem or "Check whether Whisper can use it.")
 
     def _on_model(self, row, _):
         if not self._loading and self._models:

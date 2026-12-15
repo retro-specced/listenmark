@@ -50,9 +50,10 @@ class TranscriptionQueue(GObject.Object):
     def problem(self) -> str:
         """Why transcription cannot run, or "" if it can."""
         if not self.whisper():
-            return "whisper-cli was not found. Set its location in Preferences."
+            return "whisper-cli was not found. Install whisper.cpp, or set its location in Preferences."
         if not self.model():
-            return "No Whisper model was found. Choose one in Preferences."
+            folder = str(paths.data_dir() / "models").replace(os.path.expanduser("~"), "~", 1)
+            return f"No Whisper model was found. Put a ggml model file in {folder}"
         return ""
 
     def job(self, episode_id: int):

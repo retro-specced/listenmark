@@ -23,6 +23,7 @@ BuildRequires:  /usr/bin/ffmpeg
 Requires:       gtk4 >= 4.18
 Requires:       libadwaita >= 1.7
 Requires:       libsoup3
+Requires:       hicolor-icon-theme
 Requires:       python3-gobject
 Requires:       python3-feedparser
 Requires:       gstreamer1-plugins-base
@@ -30,8 +31,8 @@ Requires:       gstreamer1-plugins-good
 Requires:       /usr/bin/ffmpeg
 Requires:       /usr/bin/ffprobe
 Recommends:     gstreamer1-plugin-libav
-# Any whisper-cli works, including one you built yourself.
-Suggests:       whisper-cpp
+# whisper-cli is found at run time. Fedora's whisper-cpp package has only the
+# library, so the README explains how to build the program.
 
 %description
 Listenmark plays podcasts and transcribes them on your own computer with
@@ -47,6 +48,7 @@ can become a formatted, tagged note.
 
 %install
 %meson_install
+%py_byte_compile %{python3} %{buildroot}%{_datadir}/%{name}
 
 %check
 %meson_test
