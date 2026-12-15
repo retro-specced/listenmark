@@ -48,6 +48,8 @@ can become a formatted, tagged note.
 
 %install
 %meson_install
+# Meson may find python3 through /usr/sbin, which no package provides.
+%py3_shebang_fix %{buildroot}%{_bindir}/%{name}
 %py_byte_compile %{python3} %{buildroot}%{_datadir}/%{name}
 
 %check
