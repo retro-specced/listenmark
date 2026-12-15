@@ -4,6 +4,10 @@ A podcast app for GNOME/GTK that transcribes episodes on your own computer,
 highlights each word as it is spoken, and turns any part of the transcript into
 a formatted, tagged note.
 
+![A transcript following the audio, with the current word lit up](docs/transcript.png)
+
+![A note made from two parts of the transcript, in dark mode](docs/note.png)
+
 ## Set it up on Fedora
 
 Listenmark is made for and tested on Fedora 45. There are two parts: the app itself, and
@@ -12,7 +16,14 @@ Without whisper.cpp you can still subscribe, play and download.
 
 ### 1. Install Listenmark
 
-Build the package from this repository, then install it:
+Install the package from the [releases page](https://github.com/retro-specced/listenmark/releases):
+
+    sudo dnf install https://github.com/retro-specced/listenmark/releases/download/v0.1.0/listenmark-0.1.0-1.fc45.noarch.rpm
+
+Listenmark is now in your app menu.
+
+<details>
+<summary>Or build the package yourself</summary>
 
     sudo dnf install git rpm-build dnf5-plugins
     git clone https://github.com/retro-specced/listenmark
@@ -21,7 +32,7 @@ Build the package from this repository, then install it:
     ./packaging/build-rpm.sh
     sudo dnf install ./dist/listenmark-*.noarch.rpm
 
-Listenmark is now in your app menu.
+</details>
 
 ### 2. Build whisper.cpp
 
@@ -81,6 +92,9 @@ Then open an episode and press **Transcribe**.
 
 ## Run it without installing
 
+    git clone https://github.com/retro-specced/listenmark
+    cd listenmark
+    sudo dnf install dnf5-plugins
     sudo dnf builddep packaging/listenmark.spec
     sudo dnf install gstreamer1-plugins-good gstreamer1-plugin-libav libsoup3
     ./run
