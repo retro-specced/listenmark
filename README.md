@@ -8,17 +8,46 @@ a formatted, tagged note.
 
 ![A note made from two parts of the transcript, in dark mode](docs/note.png)
 
+## Install it
+
+- **Fedora 45:** the package below is the best choice. It is tiny and `dnf` looks after it, but
+  you build whisper.cpp yourself. See [Set it up on Fedora](#set-it-up-on-fedora).
+- **Other Linux systems:** use the [AppImage](#use-the-appimage). Everything is inside, including
+  whisper.cpp with graphics card support.
+
+Without whisper.cpp or a model you can still subscribe, play and download.
+
+## Use the AppImage
+
+It needs a 64-bit Intel or AMD computer from about 2013 or later, and a system such as
+Ubuntu 24.04, Debian 13, Fedora 43, or newer. It is also tested on Arch and openSUSE Tumbleweed.
+
+1. Download [Listenmark-0.2.0-x86_64.AppImage](https://github.com/retro-specced/listenmark/releases/download/v0.2.0/Listenmark-0.2.0-x86_64.AppImage) (54 MB).
+2. Allow it to run: in your file manager, open its properties and tick the option to run it as a
+   program. Or run `chmod +x Listenmark-*.AppImage`.
+3. Open it. To transcribe, go to **Preferences → Transcription** and download a model.
+   Listenmark suggests one for your computer.
+4. Press **Test** on the same page. You want to see *Working: Whisper uses* and the name of your
+   graphics card.
+
+It uses your system's own graphics driver, so nothing extra is needed for AMD, Intel or NVIDIA if
+Vulkan already works. Only an NVIDIA card (RTX 3060) has been tested. The very first transcription
+takes a little longer while the driver prepares itself.
+
+To get a menu entry and icon, use a tool such as [Gear Lever](https://flathub.org/apps/it.mijorus.gearlever).
+The AppImage does not update itself. It contains its own copies of GTK, GStreamer and other
+libraries, so download new versions when they come out to get their security fixes.
+
 ## Set it up on Fedora
 
-Listenmark is made for and tested on Fedora 45. There are two parts: the app itself, and
-[whisper.cpp](https://github.com/ggml-org/whisper.cpp), which does the transcribing.
-Without whisper.cpp you can still subscribe, play and download.
+There are two parts: the app itself, and [whisper.cpp](https://github.com/ggml-org/whisper.cpp),
+which does the transcribing.
 
 ### 1. Install Listenmark
 
 Install the package from the [releases page](https://github.com/retro-specced/listenmark/releases):
 
-    sudo dnf install https://github.com/retro-specced/listenmark/releases/download/v0.1.2/listenmark-0.1.2-1.fc45.noarch.rpm
+    sudo dnf install https://github.com/retro-specced/listenmark/releases/download/v0.2.0/listenmark-0.2.0-1.fc45.noarch.rpm
 
 Listenmark is now in your app menu.
 
@@ -51,27 +80,25 @@ For NVIDIA, install the [driver from RPM Fusion](https://rpmfusion.org/Howto/NVI
 only an NVIDIA card (RTX 3060) has been tested. Without a usable card everything still
 works, just much more slowly.
 
-### 3. Download a model
-
-Still in `~/whisper.cpp`:
-
-    sh ./models/download-ggml-model.sh large-v3-turbo
-
-| Model | Download | Good for |
-|---|---|---|
-| `large-v3-turbo` | 1.6 GB | Best choice with a graphics card. Uses about 3 GB of its memory |
-| `small` | 490 MB | Less graphics memory, or a fast processor |
-| `base.en` | 150 MB | Slower computers. English only, more mistakes |
-
-As a guide, an RTX 3060 transcribes a 92-minute episode in about 3½ minutes with
-`large-v3-turbo`.
-
-### 4. Let Listenmark find it
+### 3. Let Listenmark find it
 
     mkdir -p ~/.local/bin
     ln -sf ~/whisper.cpp/build/bin/whisper-cli ~/.local/bin/whisper-cli
 
 Keep the `~/whisper.cpp` folder: this is a link to the program inside it.
+
+### 4. Download a model
+
+Open Listenmark and go to **Preferences → Transcription**. Listenmark suggests a model for your
+computer:
+
+| Model | Download | Good for |
+|---|---|---|
+| Large | 1.6 GB | Best choice with a graphics card. Uses about 3 GB of its memory |
+| Small | 490 MB | No graphics card, or one with less memory |
+| Basic | 150 MB | Slower computers. English only, more mistakes |
+
+As a guide, an RTX 3060 transcribes a 92-minute episode in about 3½ minutes with the large model.
 
 ### 5. Check that it works
 
@@ -85,8 +112,8 @@ Then open an episode and press **Transcribe**.
 
 | What you see | What to do |
 |---|---|
-| *whisper-cli was not found* | Repeat step 4, or use the folder button beside **whisper-cli** to choose `~/whisper.cpp/build/bin/whisper-cli`. |
-| *No Whisper model was found* | Repeat step 3, or put any `ggml-*.bin` model in `~/.local/share/listenmark/models`. Then reopen Preferences. |
+| *whisper-cli was not found* | Repeat step 3, or use the folder button beside **whisper-cli** to choose `~/whisper.cpp/build/bin/whisper-cli`. |
+| *Transcribing needs a Whisper model* | Repeat step 4. You can also put any `ggml-*.bin` model in `~/.local/share/listenmark/models`. |
 | *Whisper is using the processor* | Run `sudo dnf install vulkan-tools`, then `vulkaninfo --summary`. If your card isn't listed, the driver is the problem. If it is, delete `~/whisper.cpp/build` and repeat step 2. |
 | It uses the wrong whisper-cli | Listenmark uses the one chosen in Preferences, then the first on your `PATH`, then `~/.local/bin`. Choose the right one in Preferences. |
 
@@ -117,7 +144,8 @@ same library as the installed app.
 
 Library, notes and downloads are in `~/.local/share/listenmark`; pictures are in
 `~/.cache/listenmark`. Nothing is sent anywhere except requests to the podcasts
-themselves and, when you search by name, your search term to Apple's podcast directory.
+themselves, your search term to Apple's podcast directory when you search by name, and
+Hugging Face when you download a model.
 
 ## Tests
 

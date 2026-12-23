@@ -56,6 +56,7 @@ def prepare():
 
     # Each of these makes its library read the settings now.
     GLib.get_system_data_dirs()
+    Gio.content_type_guess("picture.svg", None)
     Gio.Settings(schema_id=APP_ID).get_int("skip-back")
     GdkPixbuf.Pixbuf.get_formats()
     Gst.init(None)

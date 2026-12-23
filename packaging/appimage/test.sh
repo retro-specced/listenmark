@@ -5,7 +5,7 @@
 set -eu
 cd "$(dirname "$0")/../.."
 FILES="$(readlink -f "$1")"; shift
-[ $# -gt 0 ] || set -- debian:trixie ubuntu:26.04 fedora:43 fedora:45 archlinux:latest opensuse/tumbleweed
+[ $# -gt 0 ] || set -- debian:trixie ubuntu:24.04 ubuntu:26.04 fedora:43 fedora:45 archlinux:latest opensuse/tumbleweed
 APP="$(ls "$PWD"/dist/Listenmark-*-x86_64.AppImage | tail -1)"
 LOGS="$(mktemp -d)"
 one() {

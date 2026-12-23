@@ -89,7 +89,16 @@ def look():
     app.quit()
 
 
-app.connect_after("activate", lambda _: GLib.timeout_add(1500, look))
+
+def look_safely():
+    try:
+        look()
+    except Exception as error:
+        check("window", False, error)
+        app.quit()
+
+
+app.connect_after("activate", lambda _: GLib.timeout_add(1500, look_safely))
 app.run([])
 kept = Path(os.environ["LISTENMARK_SETTINGS_FILE"])
 check("preferences are saved", kept.exists() and "skip-back=17" in kept.read_text())

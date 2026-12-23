@@ -159,6 +159,7 @@ shutil.copy("/src/LICENSE", docs / "listenmark")
 (docs / "listenmark/BUNDLED.txt").write_text(
     "This AppImage contains Listenmark, whisper.cpp 1.9.6 (https://github.com/ggml-org/whisper.cpp), "
     f"an audio-only build of {(docs / 'ffmpeg/version').read_text().split(';')[0]},\n"
+    "the AppImage runtime 20251108 (https://github.com/AppImage/type2-runtime),\n"
     "and the Debian packages below, with a one-line change to GTK. Their licences are in usr/share/doc. Their source code is at\n"
     "https://snapshot.debian.org and the recipe for this file is in packaging/appimage of\n"
     "https://github.com/retro-specced/listenmark.\n\n" + "\n".join(lines) + "\n")
