@@ -87,6 +87,8 @@ cache = subprocess.run([str(SYS / "gdk-pixbuf-2.0/gdk-pixbuf-query-loaders")], c
     cache.replace(str(SYS / "gdk-pixbuf-2.0/2.10.0/loaders"), "@LOADERS@"))
 tree(str(SYS / "girepository-1.0"), LIB / "girepository-1.0")
 tree("/usr/share/icons/Adwaita", USR / "share/icons/Adwaita", "cursors")
+for name in ("mime.cache", "magic", "globs2", "aliases", "subclasses", "icons", "generic-icons", "types"):
+    copy(Path("/usr/share/mime") / name, USR / "share/mime")  # to recognise pictures
 for schema in Path("/usr/share/glib-2.0/schemas").glob("org.gtk.gtk4.*.xml"):
     copy(schema, USR / "share/glib-2.0/schemas")
 subprocess.run(["glib-compile-schemas", str(USR / "share/glib-2.0/schemas")], check=True)

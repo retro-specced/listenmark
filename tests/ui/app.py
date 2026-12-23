@@ -240,6 +240,12 @@ def story(app):
     editor._add_tag("to do")
     yield 1.0
     yield from shot(app, "09-note")
+    for tag, red in (("quoted", 0.96), ("word", None), ("sung", None)):
+        name = "foreground" if tag == "sung" else "background"
+        color = view._tags[tag].get_property(f"{name}-rgba")
+        assert color.alpha > 0.2 and (red is None or abs(color.red - red) < 0.01), (tag, color.to_string())
+    word = view._tags["word"].get_property("background-rgba")
+    assert word.red + word.green + word.blue > 0.5, "the current word has no colour"
     saved = library.db.note(editor.note.id)
     assert [b["type"] for b in saved.body["blocks"]] == ["h1", "p", "todo", "todo"], saved.body
     assert saved.body["blocks"][1]["spans"][1] == {"text": "far too big", "bold": True}, saved.body

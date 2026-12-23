@@ -4,6 +4,7 @@ from bisect import bisect_right
 
 from gi.repository import Adw, Gdk, GLib, GObject, Gtk
 
+from ..core.color import rgba
 from ..core import text
 from ..core.models import Note, Quote, Sentence
 from .karaoke import WordIndex
@@ -152,10 +153,10 @@ class TranscriptView(Gtk.TextView):
         accent = Adw.StyleManager.get_default().get_accent_color_rgba()
 
         def grey(alpha):
-            return Gdk.RGBA(ink, ink, ink, 1.0 if contrast else alpha)
+            return rgba(ink, ink, ink, 1.0 if contrast else alpha)
 
         def tinted(alpha):
-            return Gdk.RGBA(accent.red, accent.green, accent.blue, alpha)
+            return rgba(accent.red, accent.green, accent.blue, alpha)
 
         colors = {
             "time": {"foreground": grey(0.6)},
@@ -163,10 +164,10 @@ class TranscriptView(Gtk.TextView):
             "dim": {"foreground": grey(0.62)},
             "sentence": {"foreground": grey(0.82)},
             "sung": {"foreground": grey(0.95)},
-            "quoted": {"background": Gdk.RGBA(0.96, 0.76, 0.07, 0.28 if dark else 0.38)},
-            "found": {"background": Gdk.RGBA(1.0, 0.47, 0.0, 0.45)},
+            "quoted": {"background": rgba(0.96, 0.76, 0.07, 0.28 if dark else 0.38)},
+            "found": {"background": rgba(1.0, 0.47, 0.0, 0.45)},
             "selected": {"background": tinted(0.35 if dark else 0.25)},
-            "word": {"background": tinted(1.0), "foreground": Gdk.RGBA(1, 1, 1, 1)},
+            "word": {"background": tinted(1.0), "foreground": rgba(1, 1, 1, 1)},
         }
         for name, values in colors.items():
             for key, value in values.items():

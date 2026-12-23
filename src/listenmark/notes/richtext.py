@@ -9,6 +9,7 @@ import re
 
 from gi.repository import Gdk, Gio, GLib, GObject, Gtk, Pango
 
+from ..core.color import rgba
 from .document import BLOCKS, INLINE
 
 LISTS = ("ul", "ol", "todo")
@@ -38,13 +39,13 @@ class RichText(Gtk.TextView):
         make("h2", weight=Pango.Weight.BOLD, scale=1.15, pixels_above_lines=6)
         for kind in LISTS:
             make(kind, left_margin=34, indent=-20)
-        make("done", strikethrough=True, foreground_rgba=Gdk.RGBA(0.5, 0.5, 0.5, 1))
+        make("done", strikethrough=True, foreground_rgba=rgba(0.5, 0.5, 0.5, 1))
         make("marker", strikethrough=False)
         make("bold", weight=Pango.Weight.BOLD)
         make("italic", style=Pango.Style.ITALIC)
         make("underline", underline=Pango.Underline.SINGLE)
         make("strike", strikethrough=True)
-        make("mark", background_rgba=Gdk.RGBA(0.96, 0.76, 0.07, 0.4))
+        make("mark", background_rgba=rgba(0.96, 0.76, 0.07, 0.4))
         self._busy = 0
         self._typing: set[str] = set()
         self._pending_kind: tuple[int, str] | None = None
@@ -278,7 +279,7 @@ class RichText(Gtk.TextView):
         name = "link:" + url
         if not self._tag(name):
             self.buffer.create_tag(name, underline=Pango.Underline.SINGLE,
-                                   foreground_rgba=Gdk.RGBA(0.21, 0.52, 0.89, 1))
+                                   foreground_rgba=rgba(0.21, 0.52, 0.89, 1))
         return name
 
     # Formatting commands

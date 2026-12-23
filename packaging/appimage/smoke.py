@@ -15,7 +15,7 @@ sys.path.insert(0, str(APPDIR / "usr/share/listenmark"))
 import start
 
 start.prepare()
-from gi.repository import Adw, Gio, GLib, Gst, Gtk
+from gi.repository import Adw, GdkPixbuf, Gio, GLib, Gst, Gtk
 from listenmark.application import Application
 from listenmark.core.library import _probe_duration
 from listenmark.core.net import Http
@@ -80,7 +80,10 @@ def look():
     check("window opens", window.get_mapped() and window.get_width() > 300,
           f"{window.get_width()}x{window.get_height()}, {type(window.get_renderer()).__name__}")
     theme = Gtk.IconTheme.get_for_display(window.get_display())
-    check("icons", all(theme.has_icon(n) for n in ("list-add-symbolic", "document-edit-symbolic", start.APP_ID)))
+    names = ("list-add-symbolic", "document-edit-symbolic", start.APP_ID)
+    files = [theme.lookup_icon(n, None, 32, 1, Gtk.TextDirection.LTR, 0).get_file() for n in names]
+    loaded = [f and f.get_path() and GdkPixbuf.Pixbuf.new_from_file(f.get_path()) for f in files]
+    check("icons", all(loaded))
     app.settings.set_int("skip-back", 17)
     Gio.Settings.sync()
     app.quit()
