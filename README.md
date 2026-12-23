@@ -160,6 +160,10 @@ from the end of the previous one to its own end, and after a pause its start mov
 where the sound picks up again. See `transcription/parser.py`. **Preferences → Highlight
 Timing** shifts the highlight without transcribing again.
 
+## Credits
+
+Made by Gerald Castillo, with [Claude](https://claude.com/claude-code) as co-author.
+
 ## Licence
 
 Copyright © 2026 Gerald Castillo. Listenmark is free software: you can redistribute it
