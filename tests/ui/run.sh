@@ -22,7 +22,21 @@ export OUT="$WORK"
 rm -f "$WORK/status"
 QUOTED=""
 for ARG in "$WORK/inner.sh" "$@"; do QUOTED="$QUOTED '$(printf %s "$ARG" | sed "s/'/'\\\\''/g")'"; done
-timeout "${LISTENMARK_TEST_TIMEOUT:-120}" dbus-run-session -- kwin_wayland --virtual \
+# A bus that starts no services. The desktop's own ones, such as the KDE portal,
+# would start without a display, crash and set off the crash reporter.
+cat > "$WORK/bus.conf" <<'BUS'
+<busconfig>
+  <type>session</type>
+  <listen>unix:tmpdir=/tmp</listen>
+  <auth>EXTERNAL</auth>
+  <policy context="default">
+    <allow send_destination="*" eavesdrop="true"/>
+    <allow eavesdrop="true"/>
+    <allow own="*"/>
+  </policy>
+</busconfig>
+BUS
+timeout "${LISTENMARK_TEST_TIMEOUT:-120}" dbus-run-session --config-file="$WORK/bus.conf" -- kwin_wayland --virtual \
   --width "${WIDTH:-1280}" --height "${HEIGHT:-900}" --socket listenmark-test \
   --no-lockscreen --no-global-shortcuts --no-kactivities \
   --exit-with-session "$QUOTED" > "$WORK/kwin.log" 2>&1 || true

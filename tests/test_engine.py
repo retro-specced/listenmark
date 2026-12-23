@@ -9,17 +9,19 @@ import pytest
 from listenmark.transcription import engine
 
 FAKE = """#!/usr/bin/env python3
-import json, os, sys, time
+import json, os, signal, sys, time
 args, mode = sys.argv[1:], os.environ.get("FAKE_MODE", "")
 files = [args[i + 1] for i, a in enumerate(args) if a == "-f"]
 outs = [args[i + 1] for i, a in enumerate(args) if a == "-of"]
 say = lambda text: print(text, file=sys.stderr, flush=True)
+# Ends by a signal, as a crash does, but without setting off the crash reporter.
+die = lambda: os.kill(os.getpid(), signal.SIGKILL)
 say("whisper_backend_init_gpu: no GPU found")
 for number, (source, out) in enumerate(zip(files, outs)):
     say(f"main: processing '{source}' (9600 samples, 0.6 sec), 4 threads")
     if mode == "midway" and number == 1:
         say("error: ran out of memory")
-        os.abort()
+        die()
     if mode == "slow":
         time.sleep(30)
     say("whisper_print_progress_callback: progress =  50%")
@@ -29,7 +31,7 @@ for number, (source, out) in enumerate(zip(files, outs)):
 say("whisper_print_timings:    total time = 1 ms")
 if mode == "exit":
     say("double free or corruption (!prev)")
-    os.abort()
+    die()
 """
 
 
