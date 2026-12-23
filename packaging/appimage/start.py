@@ -28,8 +28,6 @@ def _settings() -> dict[str, str]:
         "GIO_MODULE_DIR": str(LIB / "gio/modules"),
         "GDK_PIXBUF_MODULE_FILE": str(loaders),
         "GSETTINGS_SCHEMA_DIR": str(USR / "share/glib-2.0/schemas"),
-        # Works on every desktop. The usual store needs a service that some lack.
-        "GSETTINGS_BACKEND": "keyfile",
         "GST_PLUGIN_SYSTEM_PATH_1_0": str(LIB / "gstreamer-1.0"),
         "GST_PLUGIN_PATH_1_0": "",
         "GST_PLUGIN_SCANNER_1_0": str(TOOLS / "gst-plugin-scanner"),
@@ -58,7 +56,7 @@ def prepare():
 
     # Each of these makes its library read the settings now.
     GLib.get_system_data_dirs()
-    Gio.Settings(schema_id=APP_ID)
+    Gio.Settings(schema_id=APP_ID).get_int("skip-back")
     GdkPixbuf.Pixbuf.get_formats()
     Gst.init(None)
     Gtk.init_check()
@@ -75,6 +73,8 @@ def prepare():
         if name in before:
             os.environ[name] = before[name]
     os.environ["PATH"] = f"{TOOLS}:{os.environ.get('PATH', '/usr/bin:/bin')}"
+    config = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
+    os.environ["LISTENMARK_SETTINGS_FILE"] = str(config / "listenmark/settings.ini")
     os.environ["LISTENMARK_BUNDLED_WHISPER"] = str(TOOLS / "whisper/whisper-cli")
     Gio.Resource.load(str(USR / f"share/listenmark/{APP_ID}.gresource"))._register()
 

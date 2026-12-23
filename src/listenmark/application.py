@@ -1,3 +1,5 @@
+import os
+
 from gi.repository import Adw, Gdk, Gio, GLib, Gtk
 
 from . import APP_ID, RESOURCE
@@ -14,6 +16,15 @@ from .ui import shortcuts
 from .window import Window
 
 
+def _open_settings() -> Gio.Settings:
+    # The AppImage keeps them in a file, because some desktops lack the service that
+    # normally saves them.
+    path = os.environ.get("LISTENMARK_SETTINGS_FILE")
+    if not path:
+        return Gio.Settings(schema_id=APP_ID)
+    return Gio.Settings.new_with_backend(APP_ID, Gio.keyfile_settings_backend_new(path, "/", None))
+
+
 class Application(Adw.Application):
     def __init__(self):
         super().__init__(application_id=APP_ID, resource_base_path=RESOURCE)
@@ -23,7 +34,7 @@ class Application(Adw.Application):
 
     def do_startup(self):
         Adw.Application.do_startup(self)
-        self.settings = Gio.Settings(schema_id=APP_ID)
+        self.settings = _open_settings()
         paths.make_private()
         self.db = Database(paths.ensure(paths.data_dir()) / "library.db")
         self.http = Http()

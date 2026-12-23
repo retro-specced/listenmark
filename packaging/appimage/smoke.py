@@ -31,7 +31,7 @@ def check(name, ok, detail=""):
 
 
 changed = {k for k in {*before, *os.environ} if before.get(k) != os.environ.get(k)}
-check("nothing leaks to other programs", changed <= {"PATH", "LISTENMARK_BUNDLED_WHISPER"}, changed or "")
+check("nothing leaks to other programs", changed <= {"PATH", "LISTENMARK_BUNDLED_WHISPER", "LISTENMARK_SETTINGS_FILE"}, changed or "")
 mapped = {line.split()[-1] for line in Path("/proc/self/maps").read_text().splitlines() if ".so" in line}
 outside = sorted({Path(p).name.split(".so")[0] for p in mapped if not p.startswith(str(APPDIR))})
 check("own Python, GTK and GStreamer", not any(n.startswith(("libgtk", "libgst", "libglib", "libpython")) for n in outside))
@@ -91,7 +91,7 @@ def look():
 
 app.connect_after("activate", lambda _: GLib.timeout_add(1500, look))
 app.run([])
-kept = Path(GLib.get_user_config_dir()) / "glib-2.0/settings/keyfile"
+kept = Path(os.environ["LISTENMARK_SETTINGS_FILE"])
 check("preferences are saved", kept.exists() and "skip-back=17" in kept.read_text())
 print("ALL GOOD" if not problems else f"PROBLEMS: {problems}")
 sys.exit(bool(problems))

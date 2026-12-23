@@ -57,7 +57,7 @@ ARG STAMP
 RUN apt-get update -qq && apt-get upgrade -y -qq >/dev/null && apt-get install -y -qq --no-install-recommends \
     python3 python3-gi python3-feedparser gir1.2-adw-1 gir1.2-soup-3.0 gir1.2-gstreamer-1.0 \
     gir1.2-gst-plugins-base-1.0 gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-libav \
-    gstreamer1.0-pulseaudio gstreamer1.0-alsa glib-networking librsvg2-common webp-pixbuf-loader \
+    gstreamer1.0-pulseaudio gstreamer1.0-alsa glib-networking dconf-gsettings-backend librsvg2-common webp-pixbuf-loader \
     adwaita-icon-theme shared-mime-info libvulkan1 libgomp1 >/dev/null
 COPY --from=whisper /out /whisper
 COPY --from=ffmpeg /out /ffmpeg

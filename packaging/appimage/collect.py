@@ -78,7 +78,8 @@ binaries += (LIB / "python3").rglob("*.so")
 for name in PLUGINS:
     binaries.append(copy(SYS / f"gstreamer-1.0/libgst{name}.so", LIB / "gstreamer-1.0"))
 binaries.append(copy(SYS / "gstreamer1.0/gstreamer-1.0/gst-plugin-scanner", TOOLS))
-binaries.append(copy(SYS / "gio/modules/libgiognutls.so", LIB / "gio/modules"))
+for name in ("gnutls", "dconfsettings"):  # secure connections, and the desktop's settings
+    binaries.append(copy(next((SYS / "gio/modules").glob(f"lib*{name}.so")), LIB / "gio/modules"))
 for loader in (SYS / "gdk-pixbuf-2.0/2.10.0/loaders").glob("*.so"):
     binaries.append(copy(loader, LIB / "loaders"))
 cache = subprocess.run([str(SYS / "gdk-pixbuf-2.0/gdk-pixbuf-query-loaders")], capture_output=True,
