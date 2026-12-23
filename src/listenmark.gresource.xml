@@ -6,7 +6,6 @@
     <file preprocess="xml-stripblanks">ui/notes.ui</file>
     <file preprocess="xml-stripblanks">ui/player_bar.ui</file>
     <file preprocess="xml-stripblanks">ui/preferences.ui</file>
-    <file preprocess="xml-stripblanks" alias="shortcuts-dialog.ui">ui/shortcuts.ui</file>
     <file preprocess="xml-stripblanks">ui/window.ui</file>
     <file>style.css</file>
   </gresource>

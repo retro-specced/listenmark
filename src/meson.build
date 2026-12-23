@@ -1,7 +1,7 @@
 blueprints = custom_target('blueprints',
   input: files(
     'ui/episode.blp', 'ui/note_editor.blp', 'ui/notes.blp', 'ui/player_bar.blp',
-    'ui/preferences.blp', 'ui/shortcuts.blp', 'ui/window.blp',
+    'ui/preferences.blp', 'ui/window.blp',
   ),
   output: '.',
   command: [find_program('blueprint-compiler'), 'batch-compile', '@OUTPUT@', '@CURRENT_SOURCE_DIR@', '@INPUT@'],

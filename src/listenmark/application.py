@@ -8,7 +8,9 @@ from .core.library import Library
 from .core.mpris import Mpris
 from .core.net import Http
 from .core.player import Player
+from .transcription.models import ModelStore
 from .transcription.queue import TranscriptionQueue
+from .ui import shortcuts
 from .window import Window
 
 
@@ -29,6 +31,8 @@ class Application(Adw.Application):
         self.library = Library(self.db, self.http)
         self.player = Player(self.db, self.settings)
         self.queue = TranscriptionQueue(self.library, self.settings)
+        self.models = ModelStore(self.http)
+        self.models.connect("finished", self._on_model)
         self._mpris = Mpris(self, self.player, self.settings)
         self.library.connect("download-finished", self._on_download)
         self.player.connect("finished", lambda _, i: self.library.emit("episode-changed", i))
@@ -37,6 +41,10 @@ class Application(Adw.Application):
         quit_action.connect("activate", lambda *_: self.window.close() if self.window else self.quit())
         self.add_action(quit_action)
         self.set_accels_for_action("app.quit", ["<Control>q"])
+        shortcuts_action = Gio.SimpleAction(name="shortcuts")
+        shortcuts_action.connect("activate", lambda *_: shortcuts.show(self.window))
+        self.add_action(shortcuts_action)
+        self.set_accels_for_action("app.shortcuts", ["<Control>question"])
         # Otherwise opening the show notes selects all of them.
         Gtk.Settings.get_default().set_property("gtk-label-select-on-focus", False)
         self._text_size = Gtk.CssProvider()
@@ -87,6 +95,13 @@ class Application(Adw.Application):
             self.window.toast(problem, "Preferences", "win.preferences")
         else:
             self.queue.add(episode_id)
+
+    def _on_model(self, _store, _name, path, error):
+        if path:
+            self.settings.set_string("whisper-model", path)
+            self.window.toast("The Whisper model is ready")
+        elif error:
+            self.window.toast(error)
 
     def unsubscribe(self, podcast_id: int):
         for job in self.db.jobs():

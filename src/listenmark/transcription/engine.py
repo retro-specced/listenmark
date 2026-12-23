@@ -60,7 +60,23 @@ def find_whisper(configured: str = "") -> str:
     if configured:
         return configured if os.access(configured, os.X_OK) else ""
     return (shutil.which("whisper-cli")
-            or shutil.which("whisper-cli", path=str(Path.home() / ".local/bin")) or "")
+            or shutil.which("whisper-cli", path=str(Path.home() / ".local/bin"))
+            or bundled_whisper())
+
+
+def bundled_whisper() -> str:
+    """The whisper-cli inside the AppImage, or "" in other packages."""
+    return os.environ.get("LISTENMARK_BUNDLED_WHISPER", "")
+
+
+def find_gpu(whisper: str) -> str:
+    """The graphics card this whisper-cli can use, or "". Needs no model."""
+    result = subprocess.run([whisper, "--help"], capture_output=True, text=True,
+                            errors="replace", timeout=30)
+    for name in re.findall(r"^ggml_vulkan: \d+ = (.+?) \(", result.stderr + result.stdout, re.M):
+        if "llvmpipe" not in name:  # the processor, posing as a graphics card
+            return name
+    return ""
 
 
 def model_name(path: str) -> str:

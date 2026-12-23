@@ -8,6 +8,7 @@ from .. import VERSION
 
 CHUNK = 256 * 1024
 MAX_DOWNLOAD = 8 << 30
+RETRY_SECONDS = 3
 
 
 class HttpError(Exception):
@@ -75,15 +76,18 @@ class Http:
 
         self._session.send_async(message, GLib.PRIORITY_DEFAULT, cancellable, opened)
 
-    def download(self, url: str, path: str, progress, done) -> Gio.Cancellable:
+    def download(self, url: str, path: str, progress, done, limit: int = MAX_DOWNLOAD,
+                 retries: int = 0) -> Gio.Cancellable:
         """Stream to a file. progress(received, total); done(error or None).
+
+        With retries, a lost connection is picked up where it broke. Only use that for
+        files whose contents are checked afterwards.
 
         A cancelled download ends with an HttpError that has no text.
         """
         cancellable = Gio.Cancellable()
-        message = Soup.Message.new("GET", url)
         partial = path + ".part"
-        state = {"received": 0, "file": None}
+        state = {"received": 0, "file": None, "retries": retries}
 
         def finish(error):
             if state["file"]:
@@ -96,17 +100,36 @@ class Http:
 
         def fail(error: GLib.Error):
             cancelled = error.matches(Gio.io_error_quark(), Gio.IOErrorEnum.CANCELLED)
+            if not cancelled and try_again():
+                return
             finish(HttpError("" if cancelled else _explain(error)))
+
+        def try_again() -> bool:
+            if not state["retries"]:
+                return False
+            state["retries"] -= 1
+            GLib.timeout_add_seconds(RETRY_SECONDS, lambda: start() and False)
+            return True
 
         def opened(session, result):
             try:
                 stream = session.send_finish(result)
             except GLib.Error as error:
                 return fail(error)
+            message = session.get_async_result_message(result)
+            headers = message.get_response_headers()
+            if state["received"] and message.get_status() == Soup.Status.PARTIAL_CONTENT:
+                ok, first, _last, _total = headers.get_content_range()
+                if not ok or first != state["received"]:
+                    return finish(HttpError("The server sent the wrong part of the file."))
+                stream.read_bytes_async(CHUNK, GLib.PRIORITY_DEFAULT_IDLE, cancellable, read)
+                return
             if message.get_status() != Soup.Status.OK:
                 return finish(HttpError(f"The server answered with error {int(message.get_status())}."))
-            state["total"] = message.get_response_headers().get_content_length()
+            state["total"], state["received"] = headers.get_content_length(), 0
             try:
+                if state["file"]:
+                    state["file"].close()
                 state["file"] = open(partial, "wb")
             except OSError as error:
                 return finish(HttpError(f"The file could not be saved: {error.strerror}."))
@@ -119,6 +142,8 @@ class Http:
                 return fail(error)
             if not data:
                 if state["total"] and state["received"] < state["total"]:
+                    if try_again():
+                        return
                     return finish(HttpError("The download was cut short."))
                 return finish(None)
             try:
@@ -126,14 +151,22 @@ class Http:
             except OSError as error:
                 return finish(HttpError(f"The file could not be saved: {error.strerror}."))
             state["received"] += len(data)
-            if state["received"] > MAX_DOWNLOAD:
+            if state["received"] > limit:
                 cancellable.cancel()
-                return finish(HttpError("The file is far too large for an episode."))
+                return finish(HttpError("The file is larger than it should be."))
             progress(state["received"], state["total"])
             stream.read_bytes_async(CHUNK, GLib.PRIORITY_DEFAULT_IDLE, cancellable, read)
 
-        if message is None:
+        def start():
+            if cancellable.is_cancelled():
+                return finish(HttpError(""))
+            message = Soup.Message.new("GET", url)
+            if state["received"]:
+                message.get_request_headers().set_range(state["received"], -1)
+            self._session.send_async(message, GLib.PRIORITY_DEFAULT, cancellable, opened)
+
+        if Soup.Message.new("GET", url) is None:
             GLib.idle_add(lambda: done(HttpError("This address is not valid.")) and False)
         else:
-            self._session.send_async(message, GLib.PRIORITY_DEFAULT, cancellable, opened)
+            start()
         return cancellable

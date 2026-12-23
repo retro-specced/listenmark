@@ -34,7 +34,7 @@ template $ListenmarkPreferences: Adw.PreferencesDialog {
     }
   }
 
-  Adw.PreferencesPage {
+  Adw.PreferencesPage transcription_page {
     title: "Transcription";
     icon-name: "format-justify-left-symbolic";
 
@@ -66,6 +66,10 @@ template $ListenmarkPreferences: Adw.PreferencesDialog {
         subtitle: "Larger models are more accurate but slower.";
       }
       Adw.ComboRow language_row { title: "Language"; }
+    }
+    Adw.PreferencesGroup download_group {
+      title: "Download a Model";
+      description: "Whisper needs one of these to transcribe. They come from Hugging Face.";
     }
     Adw.PreferencesGroup {
       Adw.ActionRow device_row {

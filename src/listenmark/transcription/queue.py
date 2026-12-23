@@ -52,8 +52,7 @@ class TranscriptionQueue(GObject.Object):
         if not self.whisper():
             return "whisper-cli was not found. Install whisper.cpp, or set its location in Preferences."
         if not self.model():
-            folder = str(paths.data_dir() / "models").replace(os.path.expanduser("~"), "~", 1)
-            return f"No Whisper model was found. Put a ggml model file in {folder}"
+            return "Transcribing needs a Whisper model. Download one in Preferences."
         return ""
 
     def job(self, episode_id: int):
