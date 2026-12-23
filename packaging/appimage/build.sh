@@ -8,7 +8,7 @@ trap 'rm -rf "$WORK"' EXIT
 mkdir -p dist "$WORK/src"
 git archive HEAD | tar x -C "$WORK/src"
 # whisper.cpp v1.9.6
-docker build -q --target app -t listenmark-appimage -f packaging/appimage/Dockerfile \
+docker build -q --target packed -t listenmark-appimage -f packaging/appimage/Dockerfile \
   --build-arg WHISPER_COMMIT=96ec4d9823e9d0211944172da35f9f29134af990 \
   --build-arg RUNTIME_SHA256=2fca8b443c92510f1483a883f60061ad09b46b978b2631c807cd873a47ec260d \
   --build-arg STAMP="$(date +%F)" "$WORK/src" >/dev/null

@@ -71,7 +71,8 @@ def bundled_whisper() -> str:
 
 def find_gpu(whisper: str) -> str:
     """The graphics card this whisper-cli can use, or "". Needs no model."""
-    result = subprocess.run([whisper, "--help"], capture_output=True, text=True,
+    # It names the graphics card first, then stops because the model is empty.
+    result = subprocess.run([whisper, "-m", os.devnull, "-f", os.devnull], capture_output=True, text=True,
                             errors="replace", timeout=30)
     for name in re.findall(r"^ggml_vulkan: \d+ = (.+?) \(", result.stderr + result.stdout, re.M):
         if "llvmpipe" not in name:  # the processor, posing as a graphics card

@@ -14,7 +14,7 @@ TOOLS = USR / "libexec/listenmark"
 # display or C library, and copies from here could stop those from loading.
 HOST = re.compile(r"(ld-linux-x86-64|lib(c|m|dl|rt|pthread|resolv|util|anl|nss_\w+|stdc\+\+|gcc_s"
                   r"|GL|EGL|GLX|GLdispatch|OpenGL|GLESv2|drm|gbm|vulkan|X11|X11-xcb|xcb(-\w+)?|xshmfence"
-                  r"|wayland-client|asound|z|expat|fontconfig|freetype))\.so")
+                  r"|wayland-client|asound|z|expat|fontconfig|freetype|harfbuzz))\.so")
 PLUGINS = """alsa app audioconvert audiofx audioparsers audioresample autodetect coreelements flac icydemux
     id3demux isomp4 libav mpg123 ogg opus playback pulseaudio soup typefindfunctions volume vorbis
     wavparse gio""".split()
@@ -41,6 +41,11 @@ shutil.copy("/src/packaging/appimage/start.py", USR / "share/listenmark/start.py
 own = Path("/ffmpeg/usr")
 for path in (own / "lib").glob("lib*.so.??"):
     shutil.copy(path, SYS / path.name)
+# So does our GTK. It must be the same version as the Debian package's descriptions.
+installed = subprocess.run(["dpkg-query", "-W", "-f", "${source:Version}", "libgtk-4-1"],
+                           capture_output=True, text=True, check=True).stdout
+assert installed == Path("/gtk/version").read_text().strip(), installed
+shutil.copy("/gtk/libgtk-4.so.1", (SYS / "libgtk-4.so.1").resolve())
 binaries = [copy(own / "bin" / name, TOOLS) for name in ("ffmpeg", "ffprobe")]
 whisper = copy(Path("/whisper/whisper-cli"), TOOLS / "whisper")
 binaries.append(whisper.rename(whisper.with_name("whisper-main")))
@@ -134,7 +139,8 @@ for path in used:
         packages |= {p.strip() for line in answer.splitlines() for p in line.split(": ")[0].split(",")}
 docs = USR / "share/doc"
 lines = []
-for package in sorted(p for p in packages if p and not re.match(r"lib(av|sw)\w+\d", p)):
+packages = {p for p in packages if re.fullmatch(r"[a-z0-9][a-z0-9+.-]+(:\w+)?", p)}
+for package in sorted(p for p in packages if not re.match(r"lib(av|sw)[a-z]+\d", p)):
     version, source = subprocess.run(["dpkg-query", "-W", "-f", "${Version}\t${source:Package} ${source:Version}",
                                       package], capture_output=True, text=True).stdout.split("\t")
     short = package.split(":")[0]
@@ -150,7 +156,7 @@ shutil.copy("/src/LICENSE", docs / "listenmark")
 (docs / "listenmark/BUNDLED.txt").write_text(
     "This AppImage contains Listenmark, whisper.cpp 1.9.6 (https://github.com/ggml-org/whisper.cpp), "
     f"an audio-only build of {(docs / 'ffmpeg/version').read_text().split(';')[0]},\n"
-    "and the Debian packages below. Their licences are in usr/share/doc. Their source code is at\n"
+    "and the Debian packages below, with a one-line change to GTK. Their licences are in usr/share/doc. Their source code is at\n"
     "https://snapshot.debian.org and the recipe for this file is in packaging/appimage of\n"
     "https://github.com/retro-specced/listenmark.\n\n" + "\n".join(lines) + "\n")
 

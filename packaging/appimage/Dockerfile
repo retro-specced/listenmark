@@ -32,9 +32,25 @@ RUN cd /f/src && ./configure --prefix=/usr --enable-shared --disable-static --di
   && make -s -j"$(nproc)" >/dev/null 2>&1 && make -s install DESTDIR=/out >/dev/null \
   && mkdir /out/doc && cp COPYING.LGPLv2.1 LICENSE.md /out/doc/ && head -1 debian/changelog > /out/doc/version
 
+# GTK 4.18 asks for any version of a display protocol, also ones newer than itself, and
+# crashes on KDE 6.8. Newer GTK limits the version, which is what the sed does here.
+FROM base AS gtk
+RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends dpkg-dev >/dev/null
+ARG STAMP
+RUN apt-get update -qq && apt-get build-dep -y -qq --no-install-recommends gtk4 >/dev/null
+RUN mkdir /g && cd /g && apt-get source -qq gtk4 >/dev/null && mv gtk4-*/ src && cd src \
+  && f=gdk/wayland/gdkdisplay-wayland.c \
+  && sed -i 's/&zwp_linux_dmabuf_v1_interface, version);/\&zwp_linux_dmabuf_v1_interface, MIN (version, 5));/' $f \
+  && grep -q 'dmabuf_v1_interface, MIN (version, 5)' $f \
+  && meson setup b --prefix=/usr --libdir=lib/x86_64-linux-gnu --buildtype=release -Dintrospection=disabled \
+    -Dmedia-gstreamer=disabled -Dprint-cups=disabled -Dbuild-demos=false -Dbuild-examples=false \
+    -Dbuild-tests=false -Dbuild-testsuite=false -Dx11-backend=true -Dwayland-backend=true >/dev/null \
+  && ninja -C b >/dev/null \
+  && mkdir /out && cp -L b/gtk/libgtk-4.so.1 /out/ && dpkg-parsechangelog -S Version > /out/version
+
 FROM base AS app
 RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends \
-    meson blueprint-compiler libgtk-4-dev libadwaita-1-dev gettext patchelf squashfs-tools desktop-file-utils \
+    meson blueprint-compiler libgtk-4-dev libadwaita-1-dev gettext binutils patchelf squashfs-tools desktop-file-utils \
     appstream python3-pytest ffmpeg >/dev/null
 # Changes daily, so that a new build picks up security updates.
 ARG STAMP
@@ -45,9 +61,11 @@ RUN apt-get update -qq && apt-get upgrade -y -qq >/dev/null && apt-get install -
     adwaita-icon-theme libvulkan1 libgomp1 >/dev/null
 COPY --from=whisper /out /whisper
 COPY --from=ffmpeg /out /ffmpeg
+COPY --from=gtk /out /gtk
 COPY . /src
 RUN cd /src && meson setup /build --prefix=/usr >/dev/null && meson test -C /build --print-errorlogs \
   && DESTDIR=/AppDir meson install -C /build --quiet
+FROM app AS packed
 RUN python3 /src/packaging/appimage/collect.py /AppDir
 ARG RUNTIME_SHA256
 ADD --checksum=sha256:${RUNTIME_SHA256} \
@@ -57,4 +75,4 @@ RUN mksquashfs /AppDir /fs -comp zstd -Xcompression-level 19 -b 256K -root-owned
   && cp /AppDir/usr/share/doc/listenmark/BUNDLED.txt /out/
 
 FROM scratch
-COPY --from=app /out /
+COPY --from=packed /out /

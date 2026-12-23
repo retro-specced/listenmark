@@ -1,7 +1,7 @@
 """Drives the real app from start to finish. Run through run.sh.
 
 Usage: app.py AUDIO_FILE SCREENSHOT_FOLDER
-Needs ./run --build-only first, and a working whisper-cli.
+Needs ./run --build-only first, and a working whisper-cli with a model.
 """
 
 import faulthandler
@@ -18,16 +18,23 @@ from pathlib import Path
 
 faulthandler.enable()
 ROOT = Path(__file__).parents[2]
-PREFIX = ROOT / "_install"
-os.environ["GSETTINGS_SCHEMA_DIR"] = str(PREFIX / "share/glib-2.0/schemas")
-sys.path.insert(0, str(PREFIX / "share/listenmark"))
-import gi
-
-for name, version in (("Gtk", "4.0"), ("Adw", "1"), ("Gst", "1.0"), ("Soup", "3.0")):
-    gi.require_version(name, version)
+# Set to an unpacked AppImage, and run with its own Python, to test that instead.
+APPDIR = os.environ.get("LISTENMARK_APPDIR")
+if APPDIR:
+    sys.path.insert(0, f"{APPDIR}/usr/share/listenmark")
+    import start
+    start.prepare()
+else:
+    PREFIX = ROOT / "_install"
+    os.environ["GSETTINGS_SCHEMA_DIR"] = str(PREFIX / "share/glib-2.0/schemas")
+    sys.path.insert(0, str(PREFIX / "share/listenmark"))
+    import gi
+    for name, version in (("Gtk", "4.0"), ("Adw", "1"), ("Gst", "1.0"), ("Soup", "3.0")):
+        gi.require_version(name, version)
 from gi.repository import Adw, Gio, GLib, Graphene, Gtk
 
-Gio.Resource.load(str(PREFIX / "share/listenmark/io.github.retro_specced.Listenmark.gresource"))._register()
+if not APPDIR:
+    Gio.Resource.load(str(PREFIX / "share/listenmark/io.github.retro_specced.Listenmark.gresource"))._register()
 from listenmark.application import Application
 from listenmark.core import feeds
 from listenmark.ui.episode import EpisodePage
@@ -291,6 +298,8 @@ def story(app):
     window.set_default_size(1180, 800)
     window.activate_action("win.preferences", None)
     yield from shot(app, "15-preferences")
+    rows = {row.model.name: row for row in window.get_visible_dialog()._rows}
+    assert rows["large-v3-turbo"]._done.get_visible() and rows["small"]._get.get_visible()
     window.get_visible_dialog().force_close()
     window.activate_action("win.add-podcast", None)
     yield from shot(app, "16-add")
@@ -326,7 +335,10 @@ def story(app):
     dialog.force_close()
     app.activate_action("shortcuts", None)
     yield from shot(app, "17-shortcuts")
-    window.get_visible_dialog().force_close()
+    if window.get_visible_dialog():
+        window.get_visible_dialog().force_close()
+    else:  # libadwaita before 1.8
+        next(w for w in Gtk.Window.list_toplevels() if isinstance(w, Gtk.ShortcutsWindow)).close()
 
     # Deleting a download drops the transcript but keeps notes.
     player.stop()
