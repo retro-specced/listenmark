@@ -88,7 +88,7 @@ class Library(GObject.Object):
             if status == 304:
                 podcast = self.db.podcast_by_url(url)
                 return done(podcast.id if podcast else None, "")
-            background.run(lambda: feeds.parse_feed(body, url),
+            background.run(lambda: feeds.parse_apart(body, url),
                            lambda feed, problem: parsed(feed, problem, found))
 
         def parsed(feed, error, found):

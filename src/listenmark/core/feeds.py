@@ -4,6 +4,9 @@ import calendar
 import html
 import io
 import json
+import subprocess
+import sys
+import threading
 import urllib.parse
 import xml.etree.ElementTree as ET
 from xml.sax.saxutils import quoteattr
@@ -17,6 +20,11 @@ feedparser.api.PREFERRED_XML_PARSERS = []
 # No real feed comes near these. They keep a hostile one from freezing the app.
 MAX_FEED_BYTES = 64 << 20
 _MAX_TITLE, _MAX_NOTES = 1000, 100_000
+
+# Enough to refresh quickly without taking over the computer.
+_helpers = threading.Semaphore(4)
+_HELPER_SECONDS = 300
+_HELPER = "import sys; sys.path[:] = sys.argv[1:]; from listenmark.core import feeds; feeds.help_parse()"
 
 
 class FeedError(Exception):
@@ -44,8 +52,37 @@ def _image(entry) -> str:
     return (image.get("href") or "") if image else ""
 
 
+def parse_apart(data: bytes, url: str) -> dict:
+    """parse_feed in a process of its own. Call it from a worker thread.
+
+    Python runs one thread at a time, so parsing many feeds in threads alone
+    leaves the interface waiting for its turn.
+    """
+    with _helpers:
+        # Isolated, so nothing is loaded from the current folder. It gets the same
+        # places to import from as this process, which differ between packages.
+        # The address may hold a private key, and other users can see arguments.
+        result = subprocess.run([sys.executable, "-I", "-c", _HELPER, *sys.path],
+                                input=json.dumps(url).encode() + b"\n" + data,
+                                capture_output=True, check=True, timeout=_HELPER_SECONDS)
+    answer = json.loads(result.stdout)
+    if "error" in answer:
+        raise FeedError(answer["error"])
+    return answer["feed"]
+
+
+def help_parse():
+    """The other end of parse_apart: an address and a feed come in, JSON goes out."""
+    url = json.loads(sys.stdin.buffer.readline())
+    try:
+        answer = {"feed": parse_feed(sys.stdin.buffer.read(), url)}
+    except FeedError as error:
+        answer = {"error": str(error)}
+    json.dump(answer, sys.stdout)
+
+
 def parse_feed(data: bytes, url: str) -> dict:
-    """Slow for big feeds, so call it from a worker thread."""
+    """Slow for big feeds, so the app goes through parse_apart."""
     # Feeds have no use for entities of their own. Without the zero bytes, this
     # also finds them in UTF-16 and UTF-32.
     if b"<!ENTITY" in data.replace(b"\0", b""):

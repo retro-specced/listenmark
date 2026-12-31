@@ -45,6 +45,15 @@ def test_feed_parsing():
     assert feed["episodes"][0]["duration"] == 3723
 
 
+def test_parsing_apart_gives_the_same_answer(tmp_path, monkeypatch):
+    # A file here must not be picked up instead of Python's own.
+    (tmp_path / "json.py").write_text("raise SystemExit(1)")
+    monkeypatch.chdir(tmp_path)
+    assert feeds.parse_apart(FEED, URL) == feeds.parse_feed(FEED, URL)
+    with pytest.raises(feeds.FeedError, match="does not lead to a podcast"):
+        feeds.parse_apart(b"not xml", URL)
+
+
 @pytest.mark.parametrize("data", [b"", b"<html><body>Hi</body></html>", b"not xml"])
 def test_not_a_feed(data):
     with pytest.raises(feeds.FeedError):

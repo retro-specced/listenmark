@@ -37,8 +37,18 @@ def test_feed_cannot_read_local_files(tmp_path, encoding, monkeypatch):
     data = hostile_feed(secret, encoding)
     with pytest.raises(feeds.FeedError, match="unsafe"):
         feeds.parse_feed(data, URL)
+    with pytest.raises(feeds.FeedError, match="unsafe"):
+        feeds.parse_apart(data, URL)
     parsed = feeds.feedparser.parse(feeds.io.BytesIO(data))
     assert "PRIVATE" not in str(parsed)
+
+
+def test_feed_address_stays_out_of_the_process_list(monkeypatch):
+    seen, run = [], subprocess.run
+    monkeypatch.setattr(feeds.subprocess, "run", lambda command, **o: seen.append(command) or run(command, **o))
+    with pytest.raises(feeds.FeedError):
+        feeds.parse_apart(b"not xml", "https://example.com/feed?token=PRIVATE")
+    assert seen and "PRIVATE" not in str(seen)
 
 
 def test_opml_cannot_read_local_files(tmp_path):
