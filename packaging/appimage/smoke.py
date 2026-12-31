@@ -17,6 +17,7 @@ import start
 start.prepare()
 from gi.repository import Adw, GdkPixbuf, Gio, GLib, Gst, Gtk
 from listenmark.application import Application
+from listenmark.core import feeds
 from listenmark.core.library import _probe_duration
 from listenmark.core.net import Http
 from listenmark.transcription import engine
@@ -63,6 +64,13 @@ def fetch(url):
 check("secure connection", fetch("https://github.com/")[0] == 200)
 refused = fetch("https://self-signed.badssl.com/")
 check("fake certificate refused", refused[0] == 0 and "certificate" in str(refused[3]), refused[3])
+
+feed = b"""<rss version="2.0"><channel><title>Show</title><item><title>One</title>
+<enclosure url="https://example.com/a.mp3" type="audio/mpeg"/></item></channel></rss>"""
+try:
+    check("reads a feed", feeds.parse_apart(feed, "https://example.com/feed")["episodes"][0]["title"] == "One")
+except Exception as error:
+    check("reads a feed", False, error)
 
 whisper, model = engine.find_whisper(), str(FILES / "ggml-base.en.bin")
 check("bundled whisper is found", whisper == engine.bundled_whisper())

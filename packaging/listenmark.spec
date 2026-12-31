@@ -1,5 +1,5 @@
 Name:           listenmark
-Version:        0.2.0
+Version:        0.2.1
 Release:        1%{?dist}
 Summary:        Read along with podcasts and take notes
 License:        GPL-3.0-or-later
@@ -67,6 +67,9 @@ can become a formatted, tagged note.
 %{_datadir}/icons/hicolor/*/apps/io.github.retro_specced.Listenmark*.svg
 
 %changelog
+* Thu Dec 31 2026 Gerald Castillo - 0.2.1-1
+- Fix the window freezing while many podcasts refresh
+
 * Thu Dec 24 2026 Gerald Castillo - 0.2.0-1
 - Download Whisper models from Preferences
 - Suggest a model for the computer

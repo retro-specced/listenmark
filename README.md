@@ -22,7 +22,7 @@ Without whisper.cpp or a model you can still subscribe, play and download.
 It needs a 64-bit Intel or AMD computer from about 2013 or later, and a system such as
 Ubuntu 24.04, Debian 13, Fedora 43, or newer. It is also tested on Arch and openSUSE Tumbleweed.
 
-1. Download [Listenmark-0.2.0-x86_64.AppImage](https://github.com/retro-specced/listenmark/releases/download/v0.2.0/Listenmark-0.2.0-x86_64.AppImage) (54 MB).
+1. Download [Listenmark-0.2.1-x86_64.AppImage](https://github.com/retro-specced/listenmark/releases/download/v0.2.1/Listenmark-0.2.1-x86_64.AppImage) (54 MB).
 2. Allow it to run: in your file manager, open its properties and tick the option to run it as a
    program. Or run `chmod +x Listenmark-*.AppImage`.
 3. Open it. To transcribe, go to **Preferences → Transcription** and download a model.
@@ -47,7 +47,7 @@ which does the transcribing.
 
 Install the package from the [releases page](https://github.com/retro-specced/listenmark/releases):
 
-    sudo dnf install https://github.com/retro-specced/listenmark/releases/download/v0.2.0/listenmark-0.2.0-1.fc45.noarch.rpm
+    sudo dnf install https://github.com/retro-specced/listenmark/releases/download/v0.2.1/listenmark-0.2.1-1.fc45.noarch.rpm
 
 Listenmark is now in your app menu.
 
